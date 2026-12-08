@@ -83,74 +83,81 @@
       background: var(--rust);
     }
 
-    /* App Body: Vertical Left Nav + Active Screen */
+    /* App Body: Slim Vertical Icon Rail (like ref) + Active Screen */
     .app-shell {
       flex: 1;
       display: grid;
-      grid-template-columns: 184px 1fr;
+      grid-template-columns: 72px 1fr;
+      gap: 10px;
+      padding: 10px;
       overflow: hidden;
+      background: var(--canvas);
     }
 
-    /* Distinct Vertical Left Navigation Bar */
+    /* Slim Vertical Left Bar (Warm Stone polarity, ref rail proportions) */
     nav.side-nav {
       background: var(--card-stone);
-      border-right: 1.5px solid var(--border-strong);
-      padding: 14px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 12px 8px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      align-items: center;
+      gap: 10px;
       flex-shrink: 0;
     }
     .side-nav-title {
-      padding: 0 8px 6px;
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
+      padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 4px;
+      width: 100%;
+      text-align: center;
     }
     .screen-tab {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: var(--card-white);
-      color: var(--ink);
+      width: 54px;
+      height: 54px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
       font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      padding: 10px 12px;
-      border-radius: 10px;
+      font-size: 9.5px;
+      font-weight: 700;
+      border-radius: 14px;
       cursor: pointer;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 9px;
-      text-align: left;
-      transition: all 0.12s ease;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.14s ease;
       position: relative;
-      box-shadow: 0 1px 2px rgba(20, 20, 20, 0.04);
     }
     .screen-tab:hover {
-      border-color: var(--ink);
-      transform: translateX(2px);
+      background: var(--card-white);
+      color: var(--ink);
+      border-color: var(--border);
     }
     .screen-tab.active {
       background: var(--ink);
       color: #FFFFFF;
       border-color: var(--ink);
-      box-shadow: 0 4px 12px rgba(20, 20, 20, 0.18);
+      box-shadow: 0 6px 14px rgba(20, 20, 20, 0.18);
     }
-    .screen-tab.active::before {
+    .screen-tab.active::after {
       content: "";
       position: absolute;
-      left: -10px;
-      top: 6px;
-      bottom: 6px;
-      width: 4px;
-      border-radius: 0 4px 4px 0;
+      right: -9px;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 3px;
       background: var(--rust);
     }
     .nav-icon {
-      width: 14px;
-      height: 14px;
+      width: 17px;
+      height: 17px;
       flex-shrink: 0;
-      opacity: 0.85;
     }
 
     /* Horizontal Tick-Ruler Incident Timeline (from 78b2d32d) */
@@ -250,14 +257,16 @@
     /* ───────────────── SCREEN 1: CAUSAL DAG ───────────────── */
     #screen-dag {
       display: none;
-      grid-template-columns: 272px 1fr 344px;
+      grid-template-columns: 272px 1fr;
+      gap: 10px;
       height: 100%;
     }
     #screen-dag.active { display: grid; }
 
     .left-rail {
       background: var(--card-white);
-      border-right: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -353,9 +362,11 @@
     /* Center DAG Dot-Matrix Canvas (from 6834b969 + d6d83104) */
     .dag-stage {
       position: relative;
-      background-color: var(--canvas);
+      background-color: var(--card-white);
       background-image: radial-gradient(rgba(20, 20, 20, 0.16) 1px, transparent 1px);
       background-size: 18px 18px;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -493,29 +504,67 @@
     }
     .z-btn:hover { background: var(--card-stone); }
 
-    /* Right JSON Inspector Drawer (from 6834b969 + d6d83104) */
-    .inspector-drawer {
+    /* Floating Top-Left Expandable Node Inspector Card */
+    .inspector-float {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 248px;
       background: var(--card-white);
-      border-left: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(20, 20, 20, 0.12);
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      z-index: 20;
+      transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), max-height 0.2s ease;
+    }
+    .inspector-float.expanded {
+      width: 348px;
+      max-height: calc(100% - 32px);
     }
     .drawer-head {
-      padding: 12px 14px;
+      padding: 10px 13px;
       border-bottom: 1px solid var(--border);
+      background: var(--card-stone);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
+    .insp-close {
+      border: none;
+      background: var(--card-white);
+      color: var(--ink);
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .inspector-float.expanded .insp-close { display: inline-flex; }
     .drawer-scroll {
-      flex: 1;
       overflow-y: auto;
-      padding: 12px 14px;
-      display: flex;
+      padding: 10px 12px;
+      display: none;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
+    .inspector-float.expanded .drawer-scroll { display: flex; }
+    .insp-hint {
+      padding: 8px 13px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+    .inspector-float.expanded .insp-hint { display: none; }
     .kv-block {
       background: var(--canvas);
       border: 1px solid var(--border);
@@ -683,18 +732,18 @@
 
   <div class="app-shell">
     <nav class="side-nav" aria-label="Primary sections">
-      <div class="micro side-nav-title">Sections</div>
-      <button class="screen-tab active" data-screen="dag" onclick="setScreen('dag')">
-        <span class="mono" style="opacity:0.55; font-size:10px;">01</span>
-        <span>Causal DAG</span>
+      <div class="micro side-nav-title">NAV</div>
+      <button class="screen-tab active" data-screen="dag" title="01 Causal DAG" onclick="setScreen('dag')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="12" r="2"/><path d="M5 7.5L11 4.5M5 8.5L11 11.5"/></svg>
+        <span>01 DAG</span>
       </button>
-      <button class="screen-tab" data-screen="splicer" onclick="setScreen('splicer')">
-        <span class="mono" style="opacity:0.55; font-size:10px;">02</span>
-        <span>Escrow &amp; Splicer</span>
+      <button class="screen-tab" data-screen="splicer" title="02 Escrow & Splicer" onclick="setScreen('splicer')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="4.5" rx="1.2"/><rect x="2" y="9" width="12" height="4.5" rx="1.2"/></svg>
+        <span>02 ESC</span>
       </button>
-      <button class="screen-tab" data-screen="ledger" onclick="setScreen('ledger')">
-        <span class="mono" style="opacity:0.55; font-size:10px;">03</span>
-        <span>SHA-256 Ledger</span>
+      <button class="screen-tab" data-screen="ledger" title="03 SHA-256 Ledger" onclick="setScreen('ledger')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+        <span>03 LOG</span>
       </button>
     </nav>
 
@@ -739,11 +788,24 @@
     </aside>
 
     <section class="dag-stage">
+      <!-- Floating Top-Left Expandable Node Inspector Card -->
+      <aside class="inspector-float" id="inspector-float">
+        <div class="drawer-head">
+          <span class="micro">Node Inspector</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="badge b-stone" id="insp-status">IDLE</span>
+            <button class="insp-close" title="Collapse inspector" onclick="clearSelection()">×</button>
+          </div>
+        </div>
+        <div class="insp-hint">Click any node to expand details</div>
+        <div class="drawer-scroll" id="insp-body"></div>
+      </aside>
+
       <div class="dag-viewport">
         <div class="dag-world" id="dag-world">
-          <div class="swim-label" style="top:14px;">MAIN BRANCH · TRUSTED PRODUCTION</div>
+          <div class="swim-label" style="top:16px; left:284px;">MAIN BRANCH · TRUSTED PRODUCTION</div>
           <div class="swim-line" id="swim-line" style="top:290px;"></div>
-          <div class="swim-label shadow-lbl" id="shadow-lbl" style="top:300px;">SHADOW_* · ISOLATED QUARANTINE</div>
+          <div class="swim-label shadow-lbl" id="shadow-lbl" style="top:300px; left:284px;">SHADOW_* · ISOLATED QUARANTINE</div>
           <svg id="dag-svg" width="1300" height="640"></svg>
           <div id="dag-nodes"></div>
         </div>
@@ -755,16 +817,6 @@
         <button class="z-btn" onclick="resetZoom()">FIT</button>
       </div>
     </section>
-
-    <aside class="inspector-drawer">
-      <div class="drawer-head">
-        <span class="micro">Node Inspector</span>
-        <span class="badge b-stone" id="insp-status">NONE</span>
-      </div>
-      <div class="drawer-scroll" id="insp-body">
-        <div class="micro" style="margin-top:8px;">Click any node on the dot-grid DAG to inspect provenance, old/new diff, read_deps, SAGA compensation, and SHA-256 hash.</div>
-      </div>
-    </aside>
   </main>
 
   <!-- ═══════════════ SCREEN 2: ESCROW & SPLICER ═══════════════ -->
@@ -904,6 +956,12 @@
       renderInspector();
     }
 
+    function clearSelection() {
+      state.selectedOpId = null;
+      renderDAG();
+      renderInspector();
+    }
+
     function renderHeaderAndMeters() {
       const valid = state.integrity?.hash_chain_valid !== false;
       const topInt = document.getElementById("top-integrity");
@@ -973,8 +1031,8 @@
       const pos = {};
       const colW = 262, rowH = 112;
 
-      mainNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: 50 + Math.floor(i / 5) * rowH }; });
-      const divY = 54 + Math.max(1, Math.ceil(mainNodes.length / 5)) * rowH + 22;
+      mainNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: 74 + Math.floor(i / 5) * rowH }; });
+      const divY = 78 + Math.max(1, Math.ceil(mainNodes.length / 5)) * rowH + 22;
       document.getElementById("swim-line").style.top = `${divY}px`;
       document.getElementById("shadow-lbl").style.top = `${divY + 10}px`;
       shadowNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: divY + 42 + Math.floor(i / 5) * rowH }; });
@@ -1025,10 +1083,16 @@
     }
 
     function renderInspector() {
-      const node = state.nodes.find(n => n.op_id === state.selectedOpId) || state.nodes[state.nodes.length - 1];
-      document.getElementById("insp-status").textContent = node ? node.status : "NONE";
+      const floatEl = document.getElementById("inspector-float");
+      const node = state.selectedOpId ? state.nodes.find(n => n.op_id === state.selectedOpId) : null;
+      document.getElementById("insp-status").textContent = node ? node.status : "IDLE";
       const body = document.getElementById("insp-body");
-      if (!node) return;
+      if (!node) {
+        floatEl.classList.remove("expanded");
+        body.innerHTML = "";
+        return;
+      }
+      floatEl.classList.add("expanded");
       const rows = [
         ["op_id", node.op_id], ["agent_id", node.agent_id], ["branch_id", node.branch_id],
         ["tool_name", node.tool_name], ["entity_key", node.entity_key], ["provenance", node.provenance],

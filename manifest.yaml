@@ -1,0 +1,56 @@
+gateway:
+  service_name: "killbill"
+  default_quarantine_mode: shadow
+  auto_quarantine_on_flag: true
+  allowed_origins:
+    - "https://claude.ai"
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5173"
+    - "http://localhost:8080"
+    - "http://127.0.0.1:8080"
+  tier1:
+    max_writes_per_10s: 12
+    numeric_spike_ratio: 3.0
+    cumulative_delta_limit: 50
+
+tools:
+  read_external_doc:
+    class: READ_UNTRUSTED
+    entity_key_template: "doc:{doc_id}"
+
+  read_trusted_record:
+    class: READ_TRUSTED
+    entity_key_template: "{record_type}:{record_id}"
+
+  read_field:
+    class: READ_TRUSTED
+    entity_key_template: "{entity_id}.{field}"
+
+  set_field:
+    class: WRITE_MUTABLE
+    op_mode: SET
+    entity_key_template: "{entity_id}.{field}"
+    value_arg: "value"
+    compensate:
+      tool: "set_field"
+      args:
+        entity_id: "{entity_id}"
+        field: "{field}"
+        value: "$old_val"
+
+  adjust_numeric:
+    class: WRITE_MUTABLE
+    op_mode: DELTA
+    entity_key_template: "{entity_id}.{field}"
+    delta_arg: "delta"
+    compensate:
+      tool: "adjust_numeric"
+      args:
+        entity_id: "{entity_id}"
+        field: "{field}"
+        delta: "$-delta_val"
+
+  execute_external_action:
+    class: WRITE_IRREVERSIBLE
+    entity_key_template: "action:{target}"
+    escrow_on_taint: true

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "killbill": {
+      "type": "http",
+      "url": "https://killbill-mcp.fly.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${JURY_CONTROL_TOKEN}"
+      }
+    }
+  }
+}

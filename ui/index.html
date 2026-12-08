@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KILLBILL // Precision Microvisor</title>
+  <title>KILLBILL // MCP Microvisor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --canvas: #F5F4F0;
-      --card-stone: #E6E6E2;
-      --card-white: #FFFFFF;
+      --cream: #F2E5D5;
+      --paper: #FBF8F3;
+      --concrete: #DDD8CE;
+      --sage: #83A889;
+      --ochre: #F0B954;
+      --terra: #E36F58;
+      --lime: #CBE85B;
       --ink: #141414;
-      --ink-muted: #5C5C57;
-      --ink-faint: #8C8C85;
-      --border: rgba(20, 20, 20, 0.13);
-      --border-strong: rgba(20, 20, 20, 0.28);
-      --sage: #6E7D63;
-      --forest: #2B5B44;
-      --rust: #C85A24;
-      --coral: #E2554B;
-      --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: "IBM Plex Mono", Consolas, monospace;
+      --ink-muted: #4D4A44;
+      --border: 2px solid #141414;
+      --shadow: 3px 3px 0 #141414;
+      --shadow-sm: 2px 2px 0 #141414;
+      --font-sans: "Space Grotesk", sans-serif;
+      --font-mono: "IBM Plex Mono", monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: var(--canvas);
+      background: var(--cream);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 13px;
@@ -37,152 +37,79 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      padding: 10px 12px;
+      gap: 10px;
     }
 
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     .micro {
       font-family: var(--font-mono);
       font-size: 9.5px;
-      font-weight: 600;
-      letter-spacing: 0.09em;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ink-muted);
     }
 
-    /* ───────────────── TOP INSTRUMENT HEADER ───────────────── */
+    /* ───────────────── FLOATING TOP PILL BAR ───────────────── */
     header.topbar {
-      background: var(--card-white);
-      border-bottom: 1px solid var(--border-strong);
-      padding: 8px 18px;
-      display: grid;
-      grid-template-columns: auto 1fr auto;
+      display: flex;
       align-items: center;
-      gap: 20px;
+      justify-content: space-between;
+      gap: 12px;
       flex-shrink: 0;
     }
 
-    .brand-block {
+    .pill-box {
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      padding: 6px 14px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
+
     .brand-mark {
-      font-family: var(--font-sans);
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.12em;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--rust);
-    }
-
-    /* App Body: Slim Vertical Icon Rail (like ref) + Active Screen */
-    .app-shell {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 72px 1fr;
-      gap: 10px;
-      padding: 10px;
-      overflow: hidden;
-      background: var(--canvas);
-    }
-
-    /* Slim Vertical Left Bar (Warm Stone polarity, ref rail proportions) */
-    nav.side-nav {
-      background: var(--card-stone);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 12px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .side-nav-title {
-      font-size: 8.5px;
-      letter-spacing: 0.1em;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-      width: 100%;
-      text-align: center;
-    }
-    .screen-tab {
-      width: 54px;
-      height: 54px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ink-muted);
-      font-family: var(--font-mono);
-      font-size: 9.5px;
       font-weight: 700;
-      border-radius: 14px;
-      cursor: pointer;
+      font-size: 15px;
+      letter-spacing: 0.08em;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: all 0.14s ease;
-      position: relative;
+      gap: 7px;
     }
-    .screen-tab:hover {
-      background: var(--card-white);
-      color: var(--ink);
-      border-color: var(--border);
+    .status-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--sage);
+      border: 1.5px solid var(--ink);
     }
-    .screen-tab.active {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-      box-shadow: 0 6px 14px rgba(20, 20, 20, 0.18);
-    }
-    .screen-tab.active::after {
-      content: "";
-      position: absolute;
-      right: -9px;
-      top: 14px;
-      bottom: 14px;
-      width: 3px;
-      border-radius: 3px;
-      background: var(--rust);
-    }
-    .nav-icon {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-    }
+    .status-led.offline { background: var(--terra); }
 
-    /* Horizontal Tick-Ruler Incident Timeline (from 78b2d32d) */
-    .ruler-timeline {
-      background: var(--canvas);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px 14px 7px;
+    /* Tick-Ruler Stopwatch Strip */
+    .ruler-pill {
+      flex: 1;
+      max-width: 540px;
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 14px;
+      padding: 5px 12px 6px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      min-width: 340px;
-      max-width: 560px;
-      justify-self: center;
-      width: 100%;
+      gap: 4px;
     }
     .ruler-ticks {
-      height: 11px;
+      height: 9px;
       background-image:
-        repeating-linear-gradient(to right, rgba(20,20,20,0.65) 0 1px, transparent 1px 28px),
-        repeating-linear-gradient(to right, rgba(20,20,20,0.22) 0 1px, transparent 1px 7px);
-      background-size: 100% 11px, 100% 6px;
+        repeating-linear-gradient(to right, #141414 0 1.5px, transparent 1.5px 28px),
+        repeating-linear-gradient(to right, rgba(20,20,20,0.35) 0 1px, transparent 1px 7px);
+      background-size: 100% 9px, 100% 5px;
       background-position: bottom left;
       background-repeat: no-repeat;
-      border-bottom: 1px solid var(--border-strong);
+      border-bottom: 1.5px solid var(--ink);
       position: relative;
     }
     .ruler-cap {
@@ -192,61 +119,101 @@
       font-family: var(--font-mono);
       font-size: 8.5px;
       font-weight: 700;
-      background: var(--card-white);
-      border: 1px solid var(--border-strong);
+      background: var(--terra);
+      color: #FFFFFF;
+      border: 1.5px solid var(--ink);
       border-radius: 999px;
-      padding: 0 5px;
-      color: var(--coral);
+      padding: 0 6px;
     }
-    .capsule-track {
+    .cap-row {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
-      align-items: center;
     }
-    .capsule {
-      height: 20px;
+    .cap {
+      border: 1.5px solid var(--ink);
       border-radius: 999px;
-      padding: 0 10px;
+      padding: 2px 9px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       font-family: var(--font-mono);
       font-size: 9.5px;
-      font-weight: 600;
-    }
-    .cap-black { background: var(--ink); color: #FFFFFF; }
-    .cap-coral { background: var(--coral); color: #FFFFFF; }
-    .cap-white { background: var(--card-white); color: var(--ink); border: 1px solid var(--border-strong); }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .ws-pill {
-      font-family: var(--font-mono);
-      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      padding: 5px 11px;
+    }
+    .cap.dark { background: var(--ink); color: #FFFFFF; }
+    .cap.terra { background: var(--terra); color: #FFFFFF; }
+    .cap.sage { background: var(--sage); color: var(--ink); }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .b-sage { background: var(--sage); color: var(--ink); }
+    .b-ochre { background: var(--ochre); color: var(--ink); }
+    .b-terra { background: var(--terra); color: #FFFFFF; }
+    .b-lime { background: var(--lime); color: var(--ink); }
+    .b-ink { background: var(--ink); color: #FFFFFF; }
+    .b-paper { background: var(--paper); color: var(--ink); }
+
+    /* ───────────────── SHELL: FLOATING LEFT DOCK + STAGE ───────────────── */
+    .app-shell {
+      flex: 1;
+      display: flex;
+      gap: 12px;
+      overflow: hidden;
+      align-items: stretch;
+    }
+
+    /* Floating Slim Vertical Icon Dock (from 0424949e) */
+    nav.side-dock {
+      align-self: center;
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .dock-btn {
+      width: 44px;
+      height: 44px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      transition: all 0.1s ease;
+    }
+    .dock-btn:hover {
+      background: var(--concrete);
+      border-color: var(--ink);
+    }
+    .dock-btn.active {
       background: var(--ink);
       color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      border-color: var(--ink);
     }
-    .ws-pill.offline { background: var(--coral); }
-    .ws-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #7CE39B;
-    }
-    .ws-pill.offline .ws-dot { background: #FFFFFF; }
+    .dock-btn svg { width: 16px; height: 16px; }
 
-    /* ───────────────── SCREEN CONTAINERS ───────────────── */
+    /* ───────────────── SCREENS ───────────────── */
     .screen {
       flex: 1;
       display: none;
@@ -257,201 +224,169 @@
     /* ───────────────── SCREEN 1: CAUSAL DAG ───────────────── */
     #screen-dag {
       display: none;
-      grid-template-columns: 272px 1fr;
-      gap: 10px;
+      grid-template-columns: 276px 1fr;
+      gap: 12px;
+      width: 100%;
       height: 100%;
     }
     #screen-dag.active { display: grid; }
 
-    .left-rail {
-      background: var(--card-white);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 12px;
+    .left-stack {
       display: flex;
       flex-direction: column;
       gap: 10px;
       overflow-y: auto;
+      padding-right: 2px;
     }
 
-    /* Hardware Telemetry Cards (from 8cfdad79 + c85375ff) */
-    .hw-card {
-      background: var(--card-stone);
-      border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-      border-radius: 16px;
-      padding: 13px 14px;
+    .nb-card {
+      background: var(--concrete);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-    }
-    .hw-card.rust {
-      background: var(--rust);
-      color: #FFFFFF;
-      border-color: rgba(20, 20, 20, 0.12);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-    .hw-card.rust .micro { color: rgba(255,255,255,0.78); }
-
-    .hw-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
       gap: 8px;
     }
-    .hw-num {
-      font-size: 30px;
+    .nb-card.ochre { background: var(--ochre); }
+    .nb-card.terra { background: var(--terra); color: #FFFFFF; }
+    .nb-card.terra .micro { color: rgba(255,255,255,0.85); }
+    .nb-card.sage { background: var(--sage); }
+    .nb-card.paper { background: var(--paper); }
+
+    .big-stat {
+      font-size: 32px;
       font-weight: 700;
       letter-spacing: -0.04em;
       line-height: 1;
     }
 
-    /* Dot-matrix canvas for stopwatch / counters (from c85375ff) */
-    .dot-matrix-box {
-      background: #ECECE7;
-      background-image: radial-gradient(rgba(20,20,20,0.14) 1px, transparent 1px);
-      background-size: 5px 5px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+    .seg-bars {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 3px;
+      height: 18px;
+    }
+    .seg-tick {
+      border: 1.5px solid var(--ink);
+      background: rgba(255,255,255,0.35);
+      border-radius: 2px;
+    }
+    .seg-tick.on { background: var(--ink); }
+
+    .roster-card {
+      flex: 1;
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 180px;
+    }
+    .roster-head {
+      background: var(--concrete);
+      border-bottom: var(--border);
+      padding: 9px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    canvas.dot-digits { display: block; }
-
-    /* Vertical Segmented Tick Bars (from 8cfdad79) */
-    .seg-bars {
-      display: grid;
-      grid-template-columns: repeat(16, 1fr);
-      gap: 3px;
-      height: 22px;
-    }
-    .seg-tick {
-      background: rgba(20, 20, 20, 0.16);
-      border-radius: 2px;
-    }
-    .seg-tick.on { background: var(--ink); }
-    .seg-tick.rust { background: var(--rust); }
-    .seg-tick.coral { background: var(--coral); }
-
-    .roster-box {
-      background: var(--canvas);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      flex: 1;
+    .roster-body {
+      padding: 8px 10px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .agent-pill-row {
-      background: var(--card-white);
-      border: 1px solid var(--border);
+    .agent-row {
+      background: var(--cream);
+      border: 1.5px solid var(--ink);
       border-radius: 9px;
-      padding: 7px 9px;
+      padding: 6px 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
     }
-    .agent-pill-row.shadow {
-      border-color: var(--coral);
-      background: rgba(226, 85, 75, 0.08);
-    }
+    .agent-row.shadow { background: #FCE0DA; }
 
-    /* Center DAG Dot-Matrix Canvas (from 6834b969 + d6d83104) */
+    /* Center DAG Stage */
     .dag-stage {
       position: relative;
-      background-color: var(--card-white);
-      background-image: radial-gradient(rgba(20, 20, 20, 0.16) 1px, transparent 1px);
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(20,20,20,0.22) 1px, transparent 1px);
       background-size: 18px 18px;
-      border: 1px solid var(--border-strong);
+      border: var(--border);
+      box-shadow: var(--shadow);
       border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
-    .dag-viewport {
-      flex: 1;
-      overflow: auto;
-      position: relative;
-    }
-    .dag-world {
-      position: relative;
-      min-width: 1150px;
-      min-height: 640px;
-      transform-origin: 0 0;
-    }
-    .swim-label {
+    .dag-viewport { flex: 1; overflow: auto; position: relative; }
+    .dag-world { position: relative; min-width: 1150px; min-height: 620px; transform-origin: 0 0; }
+
+    .swim-tag {
       position: absolute;
-      left: 16px;
+      left: 18px;
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.09em;
       padding: 3px 10px;
       border-radius: 999px;
-      background: var(--card-white);
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      background: var(--sage);
       z-index: 2;
     }
-    .swim-label.shadow-lbl {
-      border-color: var(--coral);
-      color: var(--coral);
-    }
-    .swim-line {
+    .swim-tag.shadow { background: var(--terra); color: #FFFFFF; }
+    .swim-divider {
       position: absolute;
       left: 0;
       right: 0;
-      border-top: 1.5px dashed rgba(226, 85, 75, 0.45);
+      border-top: 2px dashed var(--ink);
       z-index: 1;
     }
 
-    svg#dag-svg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      z-index: 2;
-    }
+    svg#dag-svg { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 2; }
 
     .dag-node {
       position: absolute;
-      width: 224px;
-      background: var(--card-white);
-      border: 1px solid var(--border-strong);
-      border-radius: 11px;
-      box-shadow: 0 4px 14px rgba(20, 20, 20, 0.06);
+      width: 228px;
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
       cursor: pointer;
       z-index: 3;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      overflow: hidden;
+      transition: transform 0.1s ease;
     }
-    .dag-node:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(20, 20, 20, 0.1); }
-    .dag-node.selected { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .dag-node:hover { transform: translate(-1px, -1px); box-shadow: var(--shadow); }
+    .dag-node.selected { outline: 3px solid var(--ochre); outline-offset: 2px; }
 
-    .dag-node.st-clean { border-left: 4px solid var(--sage); }
-    .dag-node.st-tainted { border-left: 4px solid var(--rust); border-color: rgba(200, 90, 36, 0.5); }
-    .dag-node.st-shadow { border-left: 4px solid var(--coral); border-color: rgba(226, 85, 75, 0.55); }
-    .dag-node.st-escrowed { border-left: 4px solid var(--rust); background: #FFF8F4; }
-    .dag-node.st-reverted { opacity: 0.52; border-style: dashed; border-left: 4px solid var(--coral); }
-    .dag-node.st-preserved { border: 1.5px solid var(--ink); border-left: 4px solid var(--forest); }
-
-    .node-head {
-      padding: 7px 10px;
-      border-bottom: 1px solid var(--border);
+    .node-band {
+      padding: 6px 10px;
+      border-bottom: 1.5px solid var(--ink);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
+      background: var(--concrete);
     }
+    .dag-node.st-clean .node-band { background: var(--sage); }
+    .dag-node.st-tainted .node-band { background: var(--ochre); }
+    .dag-node.st-shadow .node-band,
+    .dag-node.st-escrowed .node-band { background: var(--terra); color: #FFFFFF; }
+    .dag-node.st-preserved .node-band { background: var(--lime); }
+    .dag-node.st-reverted { opacity: 0.55; border-style: dashed; }
+
     .node-tool {
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
-      color: var(--ink);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -464,47 +399,8 @@
       font-family: var(--font-mono);
       font-size: 10px;
     }
-    .nc-k { font-size: 8.5px; color: var(--ink-faint); text-transform: uppercase; }
-    .nc-v { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .port {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--card-white);
-      border: 2px solid var(--ink);
-      top: 42px;
-    }
-    .port-in { left: -4px; }
-    .port-out { right: -4px; }
-
-    .zoom-bar {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      background: var(--card-white);
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      padding: 3px 6px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      z-index: 10;
-      box-shadow: 0 4px 12px rgba(20, 20, 20, 0.08);
-    }
-    .z-btn {
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .z-btn:hover { background: var(--card-stone); }
+    .nc-k { font-size: 8px; color: var(--ink-muted); text-transform: uppercase; font-weight: 700; }
+    .nc-v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 
     /* Floating Top-Right Expandable Node Inspector Card */
     .inspector-float {
@@ -512,413 +408,326 @@
       top: 16px;
       right: 16px;
       width: 248px;
-      background: var(--card-white);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(20, 20, 20, 0.12);
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 14px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
       z-index: 20;
-      transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), max-height 0.2s ease;
+      transition: width 0.18s ease;
     }
     .inspector-float.expanded {
       width: 348px;
       max-height: calc(100% - 32px);
     }
-    .drawer-head {
-      padding: 10px 13px;
-      border-bottom: 1px solid var(--border);
-      background: var(--card-stone);
+    .insp-head {
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 8px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
     }
     .insp-close {
-      border: none;
-      background: var(--card-white);
-      color: var(--ink);
-      width: 20px;
-      height: 20px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1;
+      border: 1.5px solid #FFFFFF;
+      background: transparent;
+      color: #FFFFFF;
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
       cursor: pointer;
       display: none;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--border);
+      font-weight: 700;
     }
     .inspector-float.expanded .insp-close { display: inline-flex; }
-    .drawer-scroll {
-      overflow-y: auto;
-      padding: 10px 12px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .inspector-float.expanded .drawer-scroll { display: flex; }
-    .insp-hint {
-      padding: 8px 13px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--ink-muted);
-    }
+    .insp-hint { padding: 9px 12px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
     .inspector-float.expanded .insp-hint { display: none; }
-    .kv-block {
-      background: var(--canvas);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .kv-line {
+    .insp-body { padding: 10px; overflow-y: auto; display: none; flex-direction: column; gap: 6px; }
+    .inspector-float.expanded .insp-body { display: flex; }
+
+    .kv-table { border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--cream); }
+    .kv-row {
       display: grid;
-      grid-template-columns: 96px 1fr;
+      grid-template-columns: 92px 1fr;
       gap: 8px;
-      padding: 7px 10px;
-      border-bottom: 1px solid var(--border);
+      padding: 6px 9px;
+      border-bottom: 1px solid rgba(20,20,20,0.2);
       font-family: var(--font-mono);
       font-size: 10.5px;
     }
-    .kv-line:last-child { border-bottom: none; }
-    .kv-k { color: var(--ink-muted); }
-    .kv-v { color: var(--ink); word-break: break-all; }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-k { font-weight: 700; color: var(--ink-muted); }
+    .kv-v { word-break: break-all; }
 
-    /* Badges */
-    .badge {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      padding: 2px 6px;
+    .zoom-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
       border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
+      padding: 3px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 10;
     }
-    .b-clean { background: rgba(110, 125, 99, 0.18); color: var(--forest); }
-    .b-rust { background: var(--rust); color: #FFFFFF; }
-    .b-coral { background: var(--coral); color: #FFFFFF; }
-    .b-ink { background: var(--ink); color: #FFFFFF; }
-    .b-stone { background: var(--card-stone); color: var(--ink); border: 1px solid var(--border); }
+    .z-btn {
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .z-btn:hover { background: var(--ochre); }
 
     /* ───────────────── SCREEN 2: ESCROW & SPLICER ───────────────── */
     #screen-splicer {
       flex-direction: column;
-      padding: 16px 20px;
-      gap: 14px;
+      gap: 12px;
+      width: 100%;
       overflow-y: auto;
-      background-color: var(--canvas);
-      background-image: radial-gradient(rgba(20, 20, 20, 0.1) 1px, transparent 1px);
-      background-size: 18px 18px;
     }
     .splicer-kpis {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
+      gap: 10px;
     }
     .splicer-cols {
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      gap: 14px;
+      gap: 12px;
       min-height: 360px;
     }
-    .col-card {
-      background: var(--card-white);
-      border: 1px solid var(--border-strong);
+    .panel-box {
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow);
       border-radius: 14px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .col-head {
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
-      background: var(--card-stone);
+    .panel-band {
+      padding: 10px 14px;
+      border-bottom: var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-weight: 700;
     }
-    .col-body {
-      padding: 12px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .proof-row {
-      background: var(--canvas);
-      border: 1px solid var(--border);
+    .panel-list { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .proof-item {
+      background: var(--cream);
+      border: 1.5px solid var(--ink);
       border-radius: 10px;
       padding: 9px 11px;
       font-family: var(--font-mono);
       font-size: 11px;
     }
-    .proof-row.bad { border-left: 4px solid var(--coral); }
-    .proof-row.good { border-left: 4px solid var(--forest); }
-    .proof-row.escrow { border-left: 4px solid var(--rust); }
 
-    /* ───────────────── SCREEN 3: LEDGER & TELEMETRY ───────────────── */
+    /* ───────────────── SCREEN 3: SHA-256 LEDGER ───────────────── */
     #screen-ledger {
       flex-direction: column;
-      padding: 16px 20px;
-      gap: 14px;
-      overflow: hidden;
-      background: var(--canvas);
-    }
-    .ledger-top {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr 1fr;
       gap: 12px;
-    }
-    .ledger-table-wrap {
-      flex: 1;
-      background: var(--card-white);
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      overflow: auto;
-    }
-    table.ledger {
       width: 100%;
-      border-collapse: collapse;
+      overflow: hidden;
+    }
+    .ledger-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; }
+    .ledger-wrap {
+      flex: 1;
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .console-strip {
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 8px 14px;
       font-family: var(--font-mono);
       font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
+    .ledger-scroll { flex: 1; overflow: auto; }
+    table.ledger { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px; }
     table.ledger th {
-      position: sticky;
-      top: 0;
-      background: var(--card-stone);
-      text-align: left;
-      padding: 9px 12px;
-      font-size: 9.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-muted);
-      border-bottom: 1px solid var(--border-strong);
+      position: sticky; top: 0; background: var(--concrete);
+      text-align: left; padding: 9px 12px; font-size: 9.5px; text-transform: uppercase;
+      border-bottom: var(--border);
     }
-    table.ledger td {
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-    table.ledger tr:hover td { background: var(--canvas); cursor: pointer; }
+    table.ledger td { padding: 8px 12px; border-bottom: 1px solid rgba(20,20,20,0.16); }
+    table.ledger tr:hover td { background: var(--ochre); cursor: pointer; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-block">
-      <div class="brand-mark">
-        <span class="brand-dot"></span>
-        KILLBILL
-      </div>
-      <span class="badge b-stone">MCP MICROVISOR</span>
+    <div class="pill-box">
+      <div class="brand-mark"><span id="ws-led" class="status-led offline"></span>KILLBILL</div>
+      <span class="badge b-ochre">MICROVISOR</span>
     </div>
 
-    <!-- Horizontal Tick-Ruler Stopwatch Timeline -->
-    <div class="ruler-timeline">
+    <div class="ruler-pill">
       <div class="ruler-ticks"><span class="ruler-cap" id="ruler-total">0 ms</span></div>
-      <div class="capsule-track">
-        <div class="capsule cap-black"><span>IDENTIFY</span><strong id="m-id">—</strong></div>
-        <div class="capsule cap-coral"><span>QUARANTINE</span><strong id="m-q">—</strong></div>
-        <div class="capsule cap-white"><span>REPAIR</span><strong id="m-rep">—</strong></div>
+      <div class="cap-row">
+        <div class="cap dark"><span>IDENTIFY</span><strong id="m-id">—</strong></div>
+        <div class="cap terra"><span>QUARANTINE</span><strong id="m-q">—</strong></div>
+        <div class="cap sage"><span>REPAIR</span><strong id="m-rep">—</strong></div>
       </div>
     </div>
 
-    <div class="topbar-right">
-      <span class="badge b-stone" id="top-integrity">CHAIN VALID</span>
-      <span id="ws-pill" class="ws-pill offline"><span class="ws-dot"></span><span id="ws-text">RECONNECTING</span></span>
+    <div class="pill-box">
+      <span class="badge b-paper" id="top-integrity">CHAIN VALID</span>
+      <span class="badge b-ink" id="ws-text">RECONNECTING</span>
     </div>
   </header>
 
   <div class="app-shell">
-    <nav class="side-nav" aria-label="Primary sections">
-      <div class="micro side-nav-title">NAV</div>
-      <button class="screen-tab active" data-screen="dag" title="01 Causal DAG" onclick="setScreen('dag')">
-        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="12" r="2"/><path d="M5 7.5L11 4.5M5 8.5L11 11.5"/></svg>
-        <span>01 DAG</span>
+    <!-- Floating Slim Left Icon Dock -->
+    <nav class="side-dock" aria-label="Sections">
+      <button class="dock-btn active" data-screen="dag" title="01 Causal DAG" onclick="setScreen('dag')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="12" r="2"/><path d="M5 7.5L11 4.5M5 8.5L11 11.5"/></svg>
+        <span>01</span>
       </button>
-      <button class="screen-tab" data-screen="splicer" title="02 Escrow & Splicer" onclick="setScreen('splicer')">
-        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="4.5" rx="1.2"/><rect x="2" y="9" width="12" height="4.5" rx="1.2"/></svg>
-        <span>02 ESC</span>
+      <button class="dock-btn" data-screen="splicer" title="02 Escrow & Splicer" onclick="setScreen('splicer')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2.5" width="12" height="4.5" rx="1.2"/><rect x="2" y="9" width="12" height="4.5" rx="1.2"/></svg>
+        <span>02</span>
       </button>
-      <button class="screen-tab" data-screen="ledger" title="03 SHA-256 Ledger" onclick="setScreen('ledger')">
-        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
-        <span>03 LOG</span>
+      <button class="dock-btn" data-screen="ledger" title="03 SHA-256 Ledger" onclick="setScreen('ledger')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+        <span>03</span>
       </button>
     </nav>
 
-  <!-- ═══════════════ SCREEN 1: CAUSAL DAG ═══════════════ -->
-  <main id="screen-dag" class="screen active">
-    <aside class="left-rail">
-      <div class="hw-card">
-        <div class="hw-row">
-          <span class="micro">Total Operations</span>
-          <span class="badge b-ink" id="hw-chain-pill">WAL</span>
-        </div>
-        <div class="dot-matrix-box">
-          <canvas id="dot-ops" class="dot-digits" width="110" height="34"></canvas>
-          <div style="text-align:right;">
-            <div class="mono" style="font-size:18px; font-weight:700;" id="hw-ops-num">0</div>
-            <div class="micro">LOGGED</div>
+    <!-- SCREEN 1: CAUSAL DAG -->
+    <main id="screen-dag" class="screen active">
+      <aside class="left-stack">
+        <div class="nb-card ochre">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="micro">Total Operations</span>
+            <span class="badge b-ink">WAL</span>
           </div>
+          <div class="big-stat mono" id="hw-ops">0</div>
+          <div class="seg-bars" id="meter-velocity"></div>
         </div>
-        <div class="micro" style="margin-top:2px;">Write Velocity Meter</div>
-        <div class="seg-bars" id="meter-velocity"></div>
-      </div>
 
-      <div class="hw-card">
-        <div class="hw-row">
-          <span class="micro">Trust Gauge</span>
-          <span class="mono" style="font-size:10px; font-weight:700;" id="hw-trust-pct">100%</span>
-        </div>
-        <svg viewBox="0 0 180 68" width="100%" height="58" style="display:block;">
-          <path d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="rgba(20,20,20,0.12)" stroke-width="11" stroke-linecap="round" />
-          <path id="trust-arc" d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="#141414" stroke-width="11" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="0" />
-          <circle id="trust-knob" cx="160" cy="58" r="5" fill="#C85A24" stroke="#FFFFFF" stroke-width="2" />
-        </svg>
-        <div class="hw-row">
-          <span class="micro">Clean Ops</span>
-          <span class="mono" style="font-size:11px; font-weight:700;" id="hw-clean-ratio">0 / 0</span>
-        </div>
-      </div>
-
-      <div class="hw-card rust">
-        <div class="hw-row">
-          <span class="micro">Quarantined</span>
-          <span class="micro">Escrow Held</span>
-        </div>
-        <div class="hw-row">
-          <span class="hw-num mono" id="hw-q-count">0</span>
-          <span class="hw-num mono" id="hw-esc-count">0</span>
-        </div>
-        <div class="seg-bars" id="meter-escrow"></div>
-      </div>
-
-      <div class="roster-box">
-        <div class="hw-row" style="margin-bottom:4px;">
-          <span class="micro">Agent & Branch Roster</span>
-          <span class="mono" style="font-size:10px; font-weight:700;" id="roster-count">0</span>
-        </div>
-        <div id="roster-list"></div>
-      </div>
-    </aside>
-
-    <section class="dag-stage">
-      <!-- Floating Top-Left Expandable Node Inspector Card -->
-      <aside class="inspector-float" id="inspector-float">
-        <div class="drawer-head">
-          <span class="micro">Node Inspector</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span class="badge b-stone" id="insp-status">IDLE</span>
-            <button class="insp-close" title="Collapse inspector" onclick="clearSelection()">×</button>
+        <div class="nb-card terra">
+          <div style="display:flex; justify-content:space-between;">
+            <div><div class="micro">Quarantined</div><div class="big-stat mono" id="hw-q">0</div></div>
+            <div style="text-align:right;"><div class="micro">Escrow Held</div><div class="big-stat mono" id="hw-esc">0</div></div>
           </div>
+          <div class="seg-bars" id="meter-escrow"></div>
         </div>
-        <div class="insp-hint">Click any node to expand details</div>
-        <div class="drawer-scroll" id="insp-body"></div>
+
+        <div class="roster-card">
+          <div class="roster-head">
+            <span class="micro" style="color:var(--ink);">Agent & Branch Roster</span>
+            <span class="badge b-ink" id="roster-count">0</span>
+          </div>
+          <div class="roster-body" id="roster-list"></div>
+        </div>
       </aside>
 
-      <div class="dag-viewport">
-        <div class="dag-world" id="dag-world">
-          <div class="swim-label" style="top:16px; left:24px;">MAIN BRANCH · TRUSTED PRODUCTION</div>
-          <div class="swim-line" id="swim-line" style="top:290px;"></div>
-          <div class="swim-label shadow-lbl" id="shadow-lbl" style="top:300px; left:24px;">SHADOW_* · ISOLATED QUARANTINE</div>
-          <svg id="dag-svg" width="1300" height="640"></svg>
-          <div id="dag-nodes"></div>
+      <section class="dag-stage">
+        <aside class="inspector-float" id="inspector-float">
+          <div class="insp-head">
+            <span>:: NODE_INSPECTOR</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="badge b-ochre" id="insp-status">IDLE</span>
+              <button class="insp-close" onclick="clearSelection()">×</button>
+            </div>
+          </div>
+          <div class="insp-hint">Click any node to expand metadata</div>
+          <div class="insp-body" id="insp-body"></div>
+        </aside>
+
+        <div class="dag-viewport">
+          <div class="dag-world" id="dag-world">
+            <div class="swim-tag" style="top:16px;">MAIN BRANCH · TRUSTED</div>
+            <div class="swim-divider" id="swim-line" style="top:290px;"></div>
+            <div class="swim-tag shadow" id="shadow-lbl" style="top:300px;">SHADOW_* · QUARANTINE</div>
+            <svg id="dag-svg" width="1300" height="620"></svg>
+            <div id="dag-nodes"></div>
+          </div>
+        </div>
+
+        <div class="zoom-bar">
+          <button class="z-btn" onclick="zoomDag(-0.1)">−</button>
+          <span class="mono" style="font-size:10px; font-weight:700; padding:0 5px;" id="zoom-val">100%</span>
+          <button class="z-btn" onclick="zoomDag(0.1)">+</button>
+          <button class="z-btn" onclick="resetZoom()">FIT</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: ESCROW & SPLICER -->
+    <main id="screen-splicer" class="screen">
+      <div class="splicer-kpis">
+        <div class="nb-card paper"><span class="micro">Shadow Dropped</span><span class="big-stat mono" id="sp-shadow">0</span></div>
+        <div class="nb-card terra"><span class="micro">Escrow Held</span><span class="big-stat mono" id="sp-held">0</span></div>
+        <div class="nb-card ochre"><span class="micro">Reverted Bad</span><span class="big-stat mono" id="sp-reverted">0</span></div>
+        <div class="nb-card sage"><span class="micro">Preserved Healthy</span><span class="big-stat mono" id="sp-preserved">0</span></div>
+        <div class="nb-card paper"><span class="micro">Post-State Verified</span><span class="big-stat mono" id="sp-verified">—</span></div>
+      </div>
+
+      <div class="splicer-cols">
+        <div class="panel-box">
+          <div class="panel-band" style="background:var(--terra); color:#FFFFFF;"><span>ESCROW OUTBOX</span><span class="badge b-ink" id="cnt-esc">0</span></div>
+          <div class="panel-list" id="splicer-escrow"></div>
+        </div>
+        <div class="panel-box">
+          <div class="panel-band" style="background:var(--ochre);"><span>REVERTED BAD CHANGES</span><span class="badge b-ink" id="cnt-rev">0</span></div>
+          <div class="panel-list" id="splicer-reverted"></div>
+        </div>
+        <div class="panel-box">
+          <div class="panel-band" style="background:var(--sage);"><span>PRESERVED HEALTHY WORK</span><span class="badge b-ink" id="cnt-pres">0</span></div>
+          <div class="panel-list" id="splicer-preserved"></div>
         </div>
       </div>
-      <div class="zoom-bar">
-        <button class="z-btn" onclick="zoomDag(-0.1)">−</button>
-        <span class="mono" style="font-size:10px; padding:0 6px;" id="zoom-val">100%</span>
-        <button class="z-btn" onclick="zoomDag(0.1)">+</button>
-        <button class="z-btn" onclick="resetZoom()">FIT</button>
-      </div>
-    </section>
-  </main>
+    </main>
 
-  <!-- ═══════════════ SCREEN 2: ESCROW & SPLICER ═══════════════ -->
-  <main id="screen-splicer" class="screen">
-    <div class="splicer-kpis">
-      <div class="hw-card"><span class="micro">Shadow Dropped</span><span class="hw-num mono" id="sp-shadow">0</span></div>
-      <div class="hw-card"><span class="micro">Escrow Held</span><span class="hw-num mono" style="color:var(--rust);" id="sp-held">0</span></div>
-      <div class="hw-card"><span class="micro">Reverted Bad</span><span class="hw-num mono" style="color:var(--coral);" id="sp-reverted">0</span></div>
-      <div class="hw-card"><span class="micro">Preserved Healthy</span><span class="hw-num mono" style="color:var(--forest);" id="sp-preserved">0</span></div>
-      <div class="hw-card"><span class="micro">Post-State Verified</span><span class="hw-num mono" id="sp-verified">—</span></div>
-    </div>
+    <!-- SCREEN 3: SHA-256 LEDGER -->
+    <main id="screen-ledger" class="screen">
+      <div class="ledger-top">
+        <div class="nb-card paper"><span class="micro">Head SHA-256 Digest</span><div class="mono" style="font-size:12px; font-weight:700; word-break:break-all;" id="lg-head">00000000</div></div>
+        <div class="nb-card sage"><span class="micro">Chain Status</span><span class="big-stat mono" id="lg-valid">VALID</span></div>
+        <div class="nb-card ochre"><span class="micro">Verified Ops</span><span class="big-stat mono" id="lg-total">0</span></div>
+        <div class="nb-card terra"><span class="micro">Active Quarantines</span><span class="big-stat mono" id="lg-q">0</span></div>
+      </div>
 
-    <div class="splicer-cols">
-      <div class="col-card">
-        <div class="col-head"><span class="micro">Write-Ahead Escrow Outbox</span><span class="badge b-rust" id="cnt-esc">0</span></div>
-        <div class="col-body" id="splicer-escrow"></div>
-      </div>
-      <div class="col-card">
-        <div class="col-head"><span class="micro">Reverted Bad Changes</span><span class="badge b-coral" id="cnt-rev">0</span></div>
-        <div class="col-body" id="splicer-reverted"></div>
-      </div>
-      <div class="col-card">
-        <div class="col-head"><span class="micro">Preserved Healthy Work</span><span class="badge b-ink" id="cnt-pres">0</span></div>
-        <div class="col-body" id="splicer-preserved"></div>
-      </div>
-    </div>
-  </main>
-
-  <!-- ═══════════════ SCREEN 3: SHA-256 LEDGER ═══════════════ -->
-  <main id="screen-ledger" class="screen">
-    <div class="ledger-top">
-      <div class="hw-card">
-        <span class="micro">Head SHA-256 Digest</span>
-        <div class="mono" style="font-size:12px; font-weight:700; word-break:break-all;" id="lg-head">0000000000000000</div>
-      </div>
-      <div class="hw-card">
-        <span class="micro">Hash Chain Status</span>
-        <span class="hw-num mono" id="lg-valid">VALID</span>
-      </div>
-      <div class="hw-card">
-        <span class="micro">Verified Entries</span>
-        <span class="hw-num mono" id="lg-total">0</span>
-      </div>
-      <div class="hw-card">
-        <div class="hw-row">
-          <span class="micro">Trust Gauge</span>
-          <span class="mono" style="font-size:10px; font-weight:700;" id="hw-trust-pct">100%</span>
+      <div class="ledger-wrap">
+        <div class="console-strip">
+          <span>:: TAMPER_EVIDENT_OP_LOG // CLICK ROW TO INSPECT</span>
+          <span class="badge b-lime" id="lg-badge">SHA-256</span>
         </div>
-        <svg viewBox="0 0 180 68" width="100%" height="58" style="display:block;">
-          <path d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="rgba(20,20,20,0.12)" stroke-width="11" stroke-linecap="round" />
-          <path id="trust-arc" d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="#141414" stroke-width="11" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="0" />
-          <circle id="trust-knob" cx="160" cy="58" r="5" fill="#C85A24" stroke="#FFFFFF" stroke-width="2" />
-        </svg>
-        <div class="hw-row">
-          <span class="micro">Clean Ops</span>
-          <span class="mono" style="font-size:11px; font-weight:700;" id="hw-clean-ratio">0 / 0</span>
+        <div class="ledger-scroll">
+          <table class="ledger">
+            <thead>
+              <tr><th>Seq</th><th>Time</th><th>Agent</th><th>Branch</th><th>Tool</th><th>Entity</th><th>Provenance</th><th>Status</th><th>Entry Hash</th></tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
         </div>
       </div>
-
-      <div class="hw-card rust">
-        <span class="micro">Active Quarantines</span>
-        <span class="hw-num mono" id="lg-q">0</span>
-      </div>
-    </div>
-
-    <div class="ledger-table-wrap">
-      <table class="ledger">
-        <thead>
-          <tr>
-            <th>Seq</th>
-            <th>Time</th>
-            <th>Agent</th>
-            <th>Branch</th>
-            <th>Tool</th>
-            <th>Entity</th>
-            <th>Provenance</th>
-            <th>Status</th>
-            <th>Entry Hash</th>
-          </tr>
-        </thead>
-        <tbody id="ledger-tbody"></tbody>
-      </table>
-    </div>
-  </main>
+    </main>
   </div>
 
   <script>
@@ -935,44 +744,11 @@
       zoom: 1.0,
     };
 
-    const DOT_FONT = {
-      "0": [0x3E,0x45,0x49,0x51,0x3E], "1": [0x00,0x42,0x7F,0x40,0x00],
-      "2": [0x42,0x61,0x51,0x49,0x46], "3": [0x21,0x41,0x45,0x4B,0x31],
-      "4": [0x18,0x14,0x12,0x7F,0x10], "5": [0x27,0x45,0x45,0x45,0x39],
-      "6": [0x3C,0x4A,0x49,0x49,0x30], "7": [0x01,0x71,0x09,0x05,0x03],
-      "8": [0x36,0x49,0x49,0x49,0x36], "9": [0x06,0x49,0x49,0x29,0x1E],
-    };
-
-    function drawDotDigits(canvasId, text) {
-      const c = document.getElementById(canvasId);
-      if (!c) return;
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-      const str = String(text).padStart(3, "0").slice(-4);
-      const step = 4;
-      let ox = 4;
-      for (const ch of str) {
-        const cols = DOT_FONT[ch] || DOT_FONT["0"];
-        for (let x = 0; x < 5; x++) {
-          for (let y = 0; y < 7; y++) {
-            const on = (cols[x] >> y) & 1;
-            ctx.fillStyle = on ? "#141414" : "rgba(20,20,20,0.12)";
-            ctx.beginPath();
-            ctx.arc(ox + x * step, 4 + y * step, 1.4, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-        ox += 24;
-      }
-    }
-
-    function esc(v) {
-      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
+    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
     function setScreen(scr) {
       state.screen = scr;
-      document.querySelectorAll(".screen-tab").forEach(b => b.classList.toggle("active", b.dataset.screen === scr));
+      document.querySelectorAll(".dock-btn").forEach(b => b.classList.toggle("active", b.dataset.screen === scr));
       document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === `screen-${scr}`));
     }
 
@@ -989,63 +765,38 @@
       renderDAG();
       renderInspector();
     }
-
     function clearSelection() {
       state.selectedOpId = null;
       renderDAG();
       renderInspector();
     }
 
-    function renderHeaderAndMeters() {
+    function renderTelemetry() {
       const valid = state.integrity?.hash_chain_valid !== false;
       const topInt = document.getElementById("top-integrity");
-      topInt.textContent = valid ? `CHAIN VALID · ${(state.integrity?.head_hash || "").slice(0,8)}` : "CHAIN TAMPERED";
-      topInt.className = `badge ${valid ? "b-ink" : "b-coral"}`;
+      topInt.textContent = valid ? `CHAIN VALID · ${(state.integrity?.head_hash || "").slice(0, 8)}` : "CHAIN TAMPERED";
+      topInt.className = `badge ${valid ? "b-sage" : "b-terra"}`;
 
       const m = state.metrics || {};
-      const idMs = m.tt_identify_ms;
-      const qMs = m.tt_quarantine_ms;
-      const repMs = m.tt_repair_ms ?? state.lastRewind?.duration_ms;
+      const idMs = m.tt_identify_ms, qMs = m.tt_quarantine_ms, repMs = m.tt_repair_ms ?? state.lastRewind?.duration_ms;
       document.getElementById("m-id").textContent = idMs != null ? `${idMs}ms` : "—";
       document.getElementById("m-q").textContent = qMs != null ? `${qMs}ms` : "—";
       document.getElementById("m-rep").textContent = repMs != null ? `${repMs}ms` : "—";
-      const sum = [idMs, qMs, repMs].filter(x => typeof x === "number").reduce((a,b) => a + b, 0);
+      const sum = [idMs, qMs, repMs].filter(x => typeof x === "number").reduce((a, b) => a + b, 0);
       document.getElementById("ruler-total").textContent = `${sum.toFixed(1)} ms`;
 
-      document.getElementById("hw-ops-num").textContent = state.nodes.length;
-      drawDotDigits("dot-ops", state.nodes.length);
-
+      document.getElementById("hw-ops").textContent = state.nodes.length;
       const qCount = state.agents.filter(a => a.quarantine_mode && a.quarantine_mode !== "none").length;
       const escHeld = state.escrow.filter(e => e.state === "HELD").length;
-      document.getElementById("hw-q-count").textContent = qCount;
-      document.getElementById("hw-esc-count").textContent = escHeld;
+      document.getElementById("hw-q").textContent = qCount;
+      document.getElementById("hw-esc").textContent = escHeld;
 
-      const velBars = Math.min(16, state.nodes.length);
-      document.getElementById("meter-velocity").innerHTML = Array.from({ length: 16 }, (_, i) =>
-        `<div class="seg-tick ${i < velBars ? "on" : ""}"></div>`
+      document.getElementById("meter-velocity").innerHTML = Array.from({ length: 14 }, (_, i) =>
+        `<div class="seg-tick ${i < Math.min(14, state.nodes.length) ? "on" : ""}"></div>`
       ).join("");
-
-      const escBars = Math.min(16, escHeld * 4 + qCount * 2);
-      document.getElementById("meter-escrow").innerHTML = Array.from({ length: 16 }, (_, i) =>
-        `<div class="seg-tick ${i < escBars ? "on" : ""}"></div>`
+      document.getElementById("meter-escrow").innerHTML = Array.from({ length: 14 }, (_, i) =>
+        `<div class="seg-tick ${i < Math.min(14, escHeld * 4 + qCount * 2) ? "on" : ""}"></div>`
       ).join("");
-
-      const totalOps = state.nodes.length;
-      const cleanOps = state.nodes.filter(n => n.provenance === "TRUSTED" && n.status !== "REVERTED").length;
-      const ratio = totalOps ? cleanOps / totalOps : 1;
-      document.getElementById("hw-trust-pct").textContent = `${Math.round(ratio * 100)}%`;
-      document.getElementById("hw-clean-ratio").textContent = `${cleanOps} / ${totalOps}`;
-      const arc = document.getElementById("trust-arc");
-      if (arc) {
-        arc.setAttribute("stroke-dashoffset", String(Math.round(220 * (1 - ratio))));
-        arc.setAttribute("stroke", ratio < 0.7 ? "#C85A24" : "#141414");
-      }
-      const knob = document.getElementById("trust-knob");
-      if (knob) {
-        const angle = Math.PI * (1 - ratio);
-        knob.setAttribute("cx", String((90 + 70 * Math.cos(angle)).toFixed(1)));
-        knob.setAttribute("cy", String((58 - 70 * Math.sin(angle)).toFixed(1)));
-      }
     }
 
     function renderRoster() {
@@ -1054,9 +805,9 @@
       el.innerHTML = state.agents.length
         ? state.agents.map(a => {
             const isShadow = a.branch_id && a.branch_id.startsWith("shadow_");
-            const bCls = a.taint_level === "TAINTED" ? "b-rust" : "b-clean";
+            const bCls = a.taint_level === "TAINTED" ? "b-terra" : "b-sage";
             return `
-              <div class="agent-pill-row ${isShadow ? "shadow" : ""}">
+              <div class="agent-row ${isShadow ? "shadow" : ""}">
                 <div>
                   <div class="mono" style="font-size:11px; font-weight:700;">${esc(a.agent_id)}</div>
                   <div class="micro">${esc(a.branch_id || "main")} · ${esc(a.quarantine_mode || "none")}</div>
@@ -1082,14 +833,14 @@
       const pos = {};
       const colW = 262, rowH = 112;
 
-      mainNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: 54 + Math.floor(i / 5) * rowH }; });
-      const divY = 58 + Math.max(1, Math.ceil(mainNodes.length / 5)) * rowH + 22;
+      mainNodes.forEach((n, i) => { pos[n.op_id] = { x: 24 + (i % 5) * colW, y: 54 + Math.floor(i / 5) * rowH }; });
+      const divY = 58 + Math.max(1, Math.ceil(mainNodes.length / 5)) * rowH + 20;
       document.getElementById("swim-line").style.top = `${divY}px`;
       document.getElementById("shadow-lbl").style.top = `${divY + 10}px`;
-      shadowNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: divY + 42 + Math.floor(i / 5) * rowH }; });
+      shadowNodes.forEach((n, i) => { pos[n.op_id] = { x: 24 + (i % 5) * colW, y: divY + 42 + Math.floor(i / 5) * rowH }; });
 
       const maxX = Math.max(1200, ...Object.values(pos).map(p => p.x + 280));
-      const maxY = Math.max(640, ...Object.values(pos).map(p => p.y + 140));
+      const maxY = Math.max(620, ...Object.values(pos).map(p => p.y + 140));
       const svg = document.getElementById("dag-svg");
       svg.setAttribute("width", maxX);
       svg.setAttribute("height", maxY);
@@ -1097,18 +848,15 @@
       document.getElementById("dag-world").style.height = `${maxY}px`;
 
       document.getElementById("dag-nodes").innerHTML = state.nodes.map(n => {
-        const p = pos[n.op_id] || { x: 26, y: 50 };
+        const p = pos[n.op_id] || { x: 24, y: 54 };
         const cls = nodeClass(n);
         const sel = state.selectedOpId === n.op_id ? "selected" : "";
-        const bCls = n.status === "SHADOW" || n.status === "REVERTED" ? "b-coral" : (n.provenance !== "TRUSTED" ? "b-rust" : "b-clean");
         const val = n.new_val != null ? (typeof n.new_val === "object" ? JSON.stringify(n.new_val).slice(0, 16) : String(n.new_val)) : "—";
         return `
           <div class="dag-node ${cls} ${sel}" style="left:${p.x}px; top:${p.y}px;" onclick="selectNode('${esc(n.op_id)}')">
-            <div class="port port-in"></div>
-            <div class="port port-out"></div>
-            <div class="node-head">
+            <div class="node-band">
               <span class="node-tool">${esc(n.tool_name)}</span>
-              <span class="badge ${bCls}">${esc(n.status)}</span>
+              <span class="badge b-paper" style="color:var(--ink);">${esc(n.status)}</span>
             </div>
             <div class="node-body">
               <div><div class="nc-k">AGENT</div><div class="nc-v">${esc(n.agent_id)}</div></div>
@@ -1122,13 +870,13 @@
       svg.innerHTML = state.edges.map(e => {
         const a = pos[e.from], b = pos[e.to];
         if (!a || !b) return "";
-        const x1 = a.x + 224, y1 = a.y + 46, x2 = b.x, y2 = b.y + 46;
+        const x1 = a.x + 228, y1 = a.y + 46, x2 = b.x, y2 = b.y + 46;
         const cx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-        const col = e.kind === "VALUE_MATCH" ? "#C85A24" : e.kind === "RAW" ? "#E2554B" : "#141414";
+        const col = e.kind === "VALUE_MATCH" ? "#E36F58" : e.kind === "RAW" ? "#C85A24" : "#141414";
         return `
-          <path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="1.8" />
-          <rect x="${cx - 34}" y="${my - 9}" width="68" height="18" rx="9" fill="#FFFFFF" stroke="${col}" stroke-width="1.4" />
-          <text x="${cx}" y="${my + 3}" text-anchor="middle" fill="${col}" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">${esc(e.kind)}</text>
+          <path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="2" />
+          <rect x="${cx - 34}" y="${my - 9}" width="68" height="18" rx="9" fill="#FBF8F3" stroke="#141414" stroke-width="1.5" />
+          <text x="${cx}" y="${my + 3}" text-anchor="middle" fill="#141414" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="700">${esc(e.kind)}</text>
         `;
       }).join("");
     }
@@ -1151,8 +899,8 @@
         ["read_deps", JSON.stringify(node.read_deps)], ["compensate", JSON.stringify(node.compensate)],
         ["entry_hash", node.entry_hash],
       ];
-      body.innerHTML = `<div class="kv-block">${rows.map(([k, v]) => `
-        <div class="kv-line"><div class="kv-k">${esc(k)}</div><div class="kv-v">${esc(v ?? "null")}</div></div>
+      body.innerHTML = `<div class="kv-table">${rows.map(([k, v]) => `
+        <div class="kv-row"><div class="kv-k">${esc(k)}</div><div class="kv-v">${esc(v ?? "null")}</div></div>
       `).join("")}</div>`;
     }
 
@@ -1167,25 +915,25 @@
 
       document.getElementById("cnt-esc").textContent = state.escrow.length;
       document.getElementById("splicer-escrow").innerHTML = state.escrow.map(e => `
-        <div class="proof-row escrow">
-          <div style="display:flex; justify-content:space-between;"><strong>${esc(e.tool_name)}</strong><span class="badge b-rust">${esc(e.state)}</span></div>
-          <div style="color:var(--ink-muted); margin-top:4px;">${esc(e.agent_id)} · ${esc(e.reason)}</div>
+        <div class="proof-item">
+          <div style="display:flex; justify-content:space-between;"><strong>${esc(e.tool_name)}</strong><span class="badge b-terra">${esc(e.state)}</span></div>
+          <div style="margin-top:4px;">${esc(e.agent_id)} · ${esc(e.reason)}</div>
         </div>`).join("") || `<div class="micro">No escrowed calls</div>`;
 
       const rev = rw?.reverted_ops || [];
       document.getElementById("cnt-rev").textContent = rev.length;
       document.getElementById("splicer-reverted").innerHTML = rev.map(r => `
-        <div class="proof-row bad">
+        <div class="proof-item">
           <div><strong>${esc(r.entity)}</strong> → ${esc(JSON.stringify(r.restored_val))}</div>
-          <div style="color:var(--ink-muted); margin-top:3px;">${esc(r.reason)}</div>
+          <div style="margin-top:3px;">${esc(r.reason)}</div>
         </div>`).join("") || `<div class="micro">No reverted ops yet</div>`;
 
       const pres = rw?.preserved_healthy_ops || [];
       document.getElementById("cnt-pres").textContent = pres.length;
       document.getElementById("splicer-preserved").innerHTML = pres.map(p => `
-        <div class="proof-row good">
+        <div class="proof-item" style="background:#EFF7D0;">
           <div><strong>${esc(p.entity)}</strong> (${esc(p.replayed_delta != null ? `delta ${p.replayed_delta}` : JSON.stringify(p.value))})</div>
-          <div style="color:var(--forest); margin-top:3px;">${esc(p.reason)}</div>
+          <div style="margin-top:3px;">${esc(p.reason)}</div>
         </div>`).join("") || `<div class="micro">No preserved ops yet</div>`;
     }
 
@@ -1204,14 +952,14 @@
           <td>${esc(n.branch_id)}</td>
           <td>${esc(n.tool_name)}</td>
           <td>${esc(n.entity_key || "—")}</td>
-          <td><span class="badge ${n.provenance === "TRUSTED" ? "b-clean" : "b-rust"}">${esc(n.provenance)}</span></td>
-          <td><span class="badge ${n.status === "COMMITTED" ? "b-ink" : "b-coral"}">${esc(n.status)}</span></td>
+          <td><span class="badge ${n.provenance === "TRUSTED" ? "b-sage" : "b-terra"}">${esc(n.provenance)}</span></td>
+          <td><span class="badge ${n.status === "COMMITTED" ? "b-ink" : "b-ochre"}">${esc(n.status)}</span></td>
           <td>${esc((n.entry_hash || "").slice(0, 14))}</td>
         </tr>`).join("");
     }
 
     function renderAll() {
-      renderHeaderAndMeters();
+      renderTelemetry();
       renderRoster();
       renderDAG();
       renderInspector();
@@ -1222,10 +970,10 @@
     function connectWS() {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(`${proto}//${location.host}/ws`);
-      const pill = document.getElementById("ws-pill");
+      const led = document.getElementById("ws-led");
       const txt = document.getElementById("ws-text");
 
-      ws.onopen = () => { pill.classList.remove("offline"); txt.textContent = "LIVE"; };
+      ws.onopen = () => { led.classList.remove("offline"); txt.textContent = "LIVE"; };
       ws.onmessage = (evt) => {
         const msg = JSON.parse(evt.data);
         if (msg.event === "SNAPSHOT") {
@@ -1268,7 +1016,7 @@
         renderAll();
       };
       ws.onclose = () => {
-        pill.classList.add("offline");
+        led.classList.add("offline");
         txt.textContent = "RECONNECTING";
         setTimeout(connectWS, 1500);
       };

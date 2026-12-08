@@ -1,0 +1,35 @@
+# fly.toml app configuration file generated for killbill-mcp on 2026-12-08T21:07:20+05:30
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'killbill-mcp'
+primary_region = 'sin'
+
+[build]
+[env]
+  DB_PATH = '/data/killbill.db'
+  PORT = '8080'
+
+[[mounts]]
+  source = 'killbill_data'
+  destination = '/data'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'off'
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/health'
+
+[[vm]]
+  memory = '512mb'
+  cpu_kind = 'shared'
+  cpus = 1

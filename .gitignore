@@ -1,9 +1,9 @@
 .venv/
 __pycache__/
 *.py[cod]
-*.db
-*.db-wal
-*.db-shm
+*.db*
+data/
 .pytest_cache/
 .env
+.agents/mcp_config.json
 *.log

@@ -335,6 +335,38 @@
     .seg-tick.on { background: var(--ink); }
     .seg-tick.rust { background: var(--rust); }
     .seg-tick.coral { background: var(--coral); }
+    .trust-track {
+      height: 12px;
+      border-radius: 6px;
+      background: rgba(20, 20, 20, 0.08);
+      border: 1px solid var(--border);
+      padding: 2px;
+      display: flex;
+      gap: 2px;
+      overflow: hidden;
+    }
+    .trust-fill-clean {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--forest);
+      transition: width 0.25s ease;
+    }
+    .trust-fill-taint {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--rust);
+      transition: width 0.25s ease;
+    }
+    .trust-scale {
+      height: 6px;
+      background-image:
+        repeating-linear-gradient(to right, rgba(20,20,20,0.4) 0 1px, transparent 1px 25%),
+        repeating-linear-gradient(to right, rgba(20,20,20,0.16) 0 1px, transparent 1px 5%);
+      background-size: 100% 6px, 100% 4px;
+      background-position: top left;
+      background-repeat: no-repeat;
+      margin-top: -2px;
+    }
 
     .roster-box {
       background: var(--canvas);
@@ -772,17 +804,17 @@
 
       <div class="hw-card">
         <div class="hw-row">
-          <span class="micro">Trust Gauge</span>
-          <span class="mono" style="font-size:10px; font-weight:700;" id="hw-trust-pct">100%</span>
+          <span class="micro">Trust Ratio</span>
+          <span class="mono trust-pct" style="font-size:11px; font-weight:700;">100%</span>
         </div>
-        <svg viewBox="0 0 180 68" width="100%" height="58" style="display:block;">
-          <path d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="rgba(20,20,20,0.12)" stroke-width="11" stroke-linecap="round" />
-          <path id="trust-arc" d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="#141414" stroke-width="11" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="0" />
-          <circle id="trust-knob" cx="160" cy="58" r="5" fill="#C85A24" stroke="#FFFFFF" stroke-width="2" />
-        </svg>
+        <div class="trust-track">
+          <div class="trust-fill-clean" style="width:100%;"></div>
+          <div class="trust-fill-taint" style="width:0%;"></div>
+        </div>
+        <div class="trust-scale"></div>
         <div class="hw-row">
-          <span class="micro">Clean Ops</span>
-          <span class="mono" style="font-size:11px; font-weight:700;" id="hw-clean-ratio">0 / 0</span>
+          <span class="micro trust-diff" style="color:var(--forest);">0 / 0 CLEAN</span>
+          <span class="mono trust-taint-lbl" style="font-size:10px; font-weight:600; color:var(--rust);">0 TAINTED</span>
         </div>
       </div>
 
@@ -882,17 +914,17 @@
       </div>
       <div class="hw-card">
         <div class="hw-row">
-          <span class="micro">Trust Gauge</span>
-          <span class="mono" style="font-size:10px; font-weight:700;" id="hw-trust-pct">100%</span>
+          <span class="micro">Trust Ratio</span>
+          <span class="mono trust-pct" style="font-size:11px; font-weight:700;">100%</span>
         </div>
-        <svg viewBox="0 0 180 68" width="100%" height="58" style="display:block;">
-          <path d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="rgba(20,20,20,0.12)" stroke-width="11" stroke-linecap="round" />
-          <path id="trust-arc" d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="#141414" stroke-width="11" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="0" />
-          <circle id="trust-knob" cx="160" cy="58" r="5" fill="#C85A24" stroke="#FFFFFF" stroke-width="2" />
-        </svg>
+        <div class="trust-track">
+          <div class="trust-fill-clean" style="width:100%;"></div>
+          <div class="trust-fill-taint" style="width:0%;"></div>
+        </div>
+        <div class="trust-scale"></div>
         <div class="hw-row">
-          <span class="micro">Clean Ops</span>
-          <span class="mono" style="font-size:11px; font-weight:700;" id="hw-clean-ratio">0 / 0</span>
+          <span class="micro trust-diff" style="color:var(--forest);">0 / 0 CLEAN</span>
+          <span class="mono trust-taint-lbl" style="font-size:10px; font-weight:600; color:var(--rust);">0 TAINTED</span>
         </div>
       </div>
 
@@ -1034,20 +1066,15 @@
 
       const totalOps = state.nodes.length;
       const cleanOps = state.nodes.filter(n => n.provenance === "TRUSTED" && n.status !== "REVERTED").length;
+      const taintOps = totalOps - cleanOps;
       const ratio = totalOps ? cleanOps / totalOps : 1;
-      document.getElementById("hw-trust-pct").textContent = `${Math.round(ratio * 100)}%`;
-      document.getElementById("hw-clean-ratio").textContent = `${cleanOps} / ${totalOps}`;
-      const arc = document.getElementById("trust-arc");
-      if (arc) {
-        arc.setAttribute("stroke-dashoffset", String(Math.round(220 * (1 - ratio))));
-        arc.setAttribute("stroke", ratio < 0.7 ? "#C85A24" : "#141414");
-      }
-      const knob = document.getElementById("trust-knob");
-      if (knob) {
-        const angle = Math.PI * (1 - ratio);
-        knob.setAttribute("cx", String((90 + 70 * Math.cos(angle)).toFixed(1)));
-        knob.setAttribute("cy", String((58 - 70 * Math.sin(angle)).toFixed(1)));
-      }
+      const cleanPct = Math.round(ratio * 100);
+      const taintPct = totalOps ? 100 - cleanPct : 0;
+      document.querySelectorAll(".trust-pct").forEach(el => { el.textContent = `${cleanPct}%`; });
+      document.querySelectorAll(".trust-fill-clean").forEach(el => { el.style.width = `${cleanPct}%`; });
+      document.querySelectorAll(".trust-fill-taint").forEach(el => { el.style.width = `${taintPct}%`; });
+      document.querySelectorAll(".trust-diff").forEach(el => { el.textContent = `${cleanOps} / ${totalOps} CLEAN`; });
+      document.querySelectorAll(".trust-taint-lbl").forEach(el => { el.textContent = `${taintOps} TAINTED`; });
     }
 
     function renderRoster() {

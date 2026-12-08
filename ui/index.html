@@ -55,7 +55,7 @@
       border-bottom: 1px solid var(--border-strong);
       padding: 8px 18px;
       display: grid;
-      grid-template-columns: auto auto 1fr auto;
+      grid-template-columns: auto 1fr auto;
       align-items: center;
       gap: 20px;
       flex-shrink: 0;
@@ -83,32 +83,74 @@
       background: var(--rust);
     }
 
-    /* 3-Screen Navigation Pills */
-    nav.screen-tabs {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    /* App Body: Vertical Left Nav + Active Screen */
+    .app-shell {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 184px 1fr;
+      overflow: hidden;
+    }
+
+    /* Distinct Vertical Left Navigation Bar */
+    nav.side-nav {
       background: var(--card-stone);
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      border-right: 1.5px solid var(--border-strong);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .side-nav-title {
+      padding: 0 8px 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
     }
     .screen-tab {
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card-white);
+      color: var(--ink);
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      padding: 6px 14px;
-      border-radius: 999px;
+      letter-spacing: 0.03em;
+      padding: 10px 12px;
+      border-radius: 10px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
       transition: all 0.12s ease;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(20, 20, 20, 0.04);
+    }
+    .screen-tab:hover {
+      border-color: var(--ink);
+      transform: translateX(2px);
     }
     .screen-tab.active {
       background: var(--ink);
       color: #FFFFFF;
+      border-color: var(--ink);
+      box-shadow: 0 4px 12px rgba(20, 20, 20, 0.18);
+    }
+    .screen-tab.active::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 6px;
+      bottom: 6px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--rust);
+    }
+    .nav-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.85;
     }
 
     /* Horizontal Tick-Ruler Incident Timeline (from 78b2d32d) */
@@ -620,11 +662,7 @@
         <span class="brand-dot"></span>
         KILLBILL
       </div>
-      <nav class="screen-tabs">
-        <button class="screen-tab active" data-screen="dag" onclick="setScreen('dag')">01 · CAUSAL DAG</button>
-        <button class="screen-tab" data-screen="splicer" onclick="setScreen('splicer')">02 · ESCROW & SPLICER</button>
-        <button class="screen-tab" data-screen="ledger" onclick="setScreen('ledger')">03 · SHA-256 LEDGER</button>
-      </nav>
+      <span class="badge b-stone">MCP MICROVISOR</span>
     </div>
 
     <!-- Horizontal Tick-Ruler Stopwatch Timeline -->
@@ -642,6 +680,23 @@
       <span id="ws-pill" class="ws-pill offline"><span class="ws-dot"></span><span id="ws-text">RECONNECTING</span></span>
     </div>
   </header>
+
+  <div class="app-shell">
+    <nav class="side-nav" aria-label="Primary sections">
+      <div class="micro side-nav-title">Views</div>
+      <button class="screen-tab active" data-screen="dag" onclick="setScreen('dag')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="12" r="2"/><path d="M5 7.5L11 4.5M5 8.5L11 11.5"/></svg>
+        <span>Causal DAG</span>
+      </button>
+      <button class="screen-tab" data-screen="splicer" onclick="setScreen('splicer')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="4.5" rx="1.2"/><rect x="2" y="9" width="12" height="4.5" rx="1.2"/></svg>
+        <span>Escrow &amp; Splicer</span>
+      </button>
+      <button class="screen-tab" data-screen="ledger" onclick="setScreen('ledger')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+        <span>SHA-256 Ledger</span>
+      </button>
+    </nav>
 
   <!-- ═══════════════ SCREEN 1: CAUSAL DAG ═══════════════ -->
   <main id="screen-dag" class="screen active">
@@ -778,6 +833,7 @@
       </table>
     </div>
   </main>
+  </div>
 
   <script>
     const state = {

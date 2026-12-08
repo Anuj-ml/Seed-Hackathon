@@ -3,529 +3,644 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KILLBILL // MCP Microvisor Telemetry</title>
+  <title>KILLBILL // MCP Microvisor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-canvas: #0d0e12;
-      --bg-panel: #15171d;
-      --bg-elevated: #1b1e26;
-      --bg-inset: #101217;
-      --border-hairline: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text-primary: #f0f0ec;
-      --text-secondary: #8a8f99;
-      --text-muted: #5c6270;
-      --accent-orange: #e56734;
-      --accent-green: #3ecf8e;
-      --accent-amber: #e5a93c;
-      --accent-violet: #7c69ef;
-      --accent-blue: #4c8dff;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
-      --radius-panel: 12px;
-      --radius-card: 10px;
+      --bg-void: #0b0c10;
+      --bg-canvas: #0f1116;
+      --bg-rail: #14161d;
+      --bg-card: #1a1d26;
+      --bg-card-hover: #202430;
+      --bg-inset: #0c0e13;
+      --hw-stone: #e5e5df;
+      --hw-stone-ink: #111318;
+      --hw-terra: #cf5e2e;
+      --hw-terra-glow: rgba(207, 94, 46, 0.22);
+      --border-1: rgba(255, 255, 255, 0.08);
+      --border-2: rgba(255, 255, 255, 0.15);
+      --text-1: #f2f2ee;
+      --text-2: #9499a6;
+      --text-3: #5d6370;
+      --green: #3ecf8e;
+      --amber: #e5a93c;
+      --orange: #e56734;
+      --blue: #4c8dff;
+      --violet: #8b7bff;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: var(--bg-canvas);
-      color: var(--text-primary);
+      background: var(--bg-void);
+      color: var(--text-1);
       font-family: var(--font-sans);
-      font-size: 13px;
-      line-height: 1.4;
+      font-size: 12.5px;
       height: 100vh;
+      width: 100vw;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 256px 1fr 340px;
+      grid-template-rows: 58px 1fr;
     }
 
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    .label-xs {
+    .micro-label {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-secondary);
+      color: var(--text-2);
     }
 
-    /* Zone 1: Header & Telemetry Strip */
-    header.telemetry-strip {
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border-hairline);
-      padding: 10px 18px;
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 20px;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .brand-group {
+    /* ───────────────── TOP BAR (SPAN ALL) ───────────────── */
+    header.topbar {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      background: var(--bg-rail);
+      border-bottom: 1px solid var(--border-1);
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 16px;
     }
 
-    .brand-mark {
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 240px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-family: var(--font-mono);
       font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.14em;
-      color: var(--text-primary);
+      font-size: 14px;
+      letter-spacing: 0.16em;
+    }
+    .brand-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--hw-terra);
+      box-shadow: 0 0 10px var(--hw-terra);
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-2);
+      font-size: 12px;
+    }
+    .breadcrumb strong { color: var(--text-1); font-weight: 500; }
+
+    /* Precision Tick-Ruler Timeline (from 78b2d32d + c85375ff) */
+    .ruler-bar {
+      flex: 1;
+      max-width: 520px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-1);
+      border-radius: 10px;
+      padding: 5px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ruler-scale {
+      height: 10px;
+      background-image:
+        repeating-linear-gradient(to right, rgba(255,255,255,0.45) 0 1px, transparent 1px 24px),
+        repeating-linear-gradient(to right, rgba(255,255,255,0.16) 0 1px, transparent 1px 6px);
+      background-size: 100% 10px, 100% 6px;
+      background-position: bottom left;
+      background-repeat: no-repeat;
+      border-bottom: 1px solid var(--border-2);
+      position: relative;
+    }
+    .ruler-segments {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+    .seg-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border-1);
+    }
+    .seg-pill.id-seg { border-color: rgba(229, 169, 60, 0.4); }
+    .seg-pill.q-seg { border-color: rgba(207, 94, 46, 0.5); }
+    .seg-pill.rep-seg { border-color: rgba(62, 207, 142, 0.45); }
+    .seg-pill strong { color: var(--text-1); font-weight: 600; }
+
+    .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent-orange);
-      box-shadow: 0 0 10px rgba(229, 103, 52, 0.7);
-    }
-
-    .ws-pill {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(62, 207, 142, 0.12);
-      color: var(--accent-green);
-      border: 1px solid rgba(62, 207, 142, 0.3);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .ws-pill.reconnecting {
-      background: rgba(229, 103, 52, 0.14);
-      color: var(--accent-orange);
-      border-color: rgba(229, 103, 52, 0.35);
-    }
-
-    .kpi-grid {
+    .stat-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-1);
+      border-radius: 8px;
+      padding: 4px 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
     }
 
-    .kpi-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-hairline);
-      border-radius: 10px;
-      padding: 6px 12px;
-      min-width: 104px;
+    .ws-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(62, 207, 142, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(62, 207, 142, 0.32);
+    }
+    .ws-badge.offline {
+      background: rgba(207, 94, 46, 0.16);
+      color: var(--orange);
+      border-color: rgba(207, 94, 46, 0.4);
+    }
+
+    /* ───────────────── LEFT HARDWARE RAIL ───────────────── */
+    aside.left-rail {
+      grid-column: 1;
+      grid-row: 2;
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border-1);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    /* Nothing/Braun Hardware Cards (from 8cfdad79 + d26d128a) */
+    .hw-card-stone {
+      background: var(--hw-stone);
+      color: var(--hw-stone-ink);
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hw-card-stone .micro-label { color: #52544f; }
+    .hw-big-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hw-big-num {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .seg-meter {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      height: 22px;
+      align-items: stretch;
+    }
+    .seg-bar {
+      background: rgba(17, 19, 24, 0.18);
+      border-radius: 2px;
+    }
+    .seg-bar.on { background: #111318; }
+    .seg-bar.alert { background: var(--hw-terra); }
+
+    .hw-card-terra {
+      background: var(--hw-terra);
+      color: #111318;
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .hw-card-terra .micro-label { color: rgba(17, 19, 24, 0.72); }
+    .hw-sub-metric {
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
-
-    .kpi-val {
+    .hw-sub-metric .val {
       font-family: var(--font-mono);
-      font-size: 16px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.05;
     }
 
-    .kpi-val.warn { color: var(--accent-amber); }
-    .kpi-val.alert { color: var(--accent-orange); }
-    .kpi-val.ok { color: var(--accent-green); }
-
-    /* Precision Tick-Ruler Timeline */
-    .ruler-widget {
+    .roster-section {
       background: var(--bg-inset);
-      border: 1px solid var(--border-hairline);
-      border-radius: 10px;
-      padding: 6px 12px;
-      min-width: 280px;
+      border: 1px solid var(--border-1);
+      border-radius: 12px;
+      padding: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 180px;
+      overflow-y: auto;
     }
-    .ruler-ticks {
-      height: 10px;
-      background-image: repeating-linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0.25) 0 1px,
-        transparent 1px 6px
-      );
-      border-bottom: 1px solid var(--border-strong);
-      margin-bottom: 5px;
-      position: relative;
-    }
-    .ruler-metrics {
+    .roster-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-1);
+      border-radius: 8px;
+      padding: 7px 9px;
       display: flex;
       justify-content: space-between;
-      gap: 10px;
+      align-items: center;
+      gap: 6px;
+    }
+    .roster-item.shadow {
+      border-color: rgba(229, 169, 60, 0.45);
+      background: rgba(229, 169, 60, 0.08);
+    }
+
+    /* ───────────────── CENTER DAG CANVAS (from 797675fd + 2eead10d) ───────────────── */
+    section.dag-stage {
+      grid-column: 2;
+      grid-row: 2;
+      position: relative;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dag-viewport {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+    }
+
+    .dag-world {
+      position: relative;
+      min-width: 1100px;
+      min-height: 620px;
+      transform-origin: 0 0;
+    }
+
+    .lane-header {
+      position: absolute;
+      left: 16px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(20, 22, 29, 0.92);
+      border: 1px solid var(--border-1);
+      color: var(--text-2);
+      z-index: 2;
+    }
+    .lane-divider {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed rgba(229, 169, 60, 0.42);
+      z-index: 1;
+    }
+
+    svg#dag-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .node-card {
+      position: absolute;
+      width: 224px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-2);
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      z-index: 3;
+      transition: border-color 0.12s ease, transform 0.12s ease;
+    }
+    .node-card:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
+    .node-card.selected {
+      border: 1.5px dashed var(--blue);
+      box-shadow: 0 0 0 3px rgba(76, 141, 255, 0.16), 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .node-card.st-clean { border-top: 2.5px solid var(--green); }
+    .node-card.st-tainted { border-top: 2.5px solid var(--orange); }
+    .node-card.st-shadow { border-top: 2.5px solid var(--amber); border-color: rgba(229, 169, 60, 0.5); }
+    .node-card.st-escrowed { border-top: 2.5px solid var(--hw-terra); border-color: rgba(207, 94, 46, 0.65); }
+    .node-card.st-reverted { opacity: 0.46; border-style: dashed; border-top: 2.5px solid var(--text-3); }
+    .node-card.st-preserved { border-top: 2.5px solid var(--green); box-shadow: 0 0 0 1px rgba(62, 207, 142, 0.4), 0 10px 26px rgba(0, 0, 0, 0.45); }
+
+    .node-head {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .node-title {
       font-family: var(--font-mono);
       font-size: 11px;
-    }
-    .ruler-metrics span strong {
-      color: var(--accent-orange);
       font-weight: 600;
-    }
-
-    /* Main Workspace Grid */
-    main.workspace {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 270px 1fr 340px;
-      grid-template-rows: 1fr 220px;
-      gap: 10px;
-      padding: 10px;
+      color: var(--text-1);
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .node-grid {
+      padding: 7px 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+    .node-cell-k { color: var(--text-3); font-size: 9px; text-transform: uppercase; }
+    .node-cell-v {
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-panel);
+    .port-dot {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--bg-rail);
+      border: 2px solid var(--blue);
+      top: 44px;
+    }
+    .port-in { left: -5px; }
+    .port-out { right: -5px; }
+
+    .empty-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: none;
+      color: var(--text-3);
+      text-align: center;
+    }
+
+    /* Floating Canvas Controls (from 797675fd) */
+    .canvas-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(20, 22, 29, 0.92);
+      border: 1px solid var(--border-2);
+      border-radius: 9px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .ctrl-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover { background: rgba(255,255,255,0.08); color: var(--text-1); }
+
+    /* ───────────────── RIGHT INSPECTOR & TABS (from 2eead10d + 6834b969) ───────────────── */
+    aside.right-drawer {
+      grid-column: 3;
+      grid-row: 2;
+      background: var(--bg-rail);
+      border-left: 1px solid var(--border-1);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .panel-header {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-hairline);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-shrink: 0;
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border-1);
+      background: var(--bg-inset);
     }
-
-    .panel-body {
-      padding: 10px 12px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    /* Zone 3: Agent & Branch Roster (Left) */
-    .roster-panel { grid-column: 1; grid-row: 1; }
-
-    .branch-group-title {
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-2);
       font-family: var(--font-mono);
       font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-secondary);
-      margin: 8px 0 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .agent-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-hairline);
-      border-radius: 9px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .agent-card.quarantined {
-      border-color: rgba(229, 169, 60, 0.45);
-      background: rgba(229, 169, 60, 0.07);
-    }
-
-    .badge {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 5px;
       font-weight: 600;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-    }
-    .badge-clean { background: rgba(62, 207, 142, 0.14); color: var(--accent-green); }
-    .badge-tainted { background: rgba(229, 103, 52, 0.16); color: var(--accent-orange); }
-    .badge-shadow { background: rgba(229, 169, 60, 0.16); color: var(--accent-amber); }
-    .badge-reverted { background: rgba(92, 98, 112, 0.25); color: var(--text-secondary); }
-
-    /* Zone 2: Live Causal DAG Canvas (Center) */
-    .dag-panel {
-      grid-column: 2;
-      grid-row: 1;
-      position: relative;
-      background-color: var(--bg-canvas);
-      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-      background-size: 18px 18px;
-    }
-
-    .dag-canvas-wrap {
-      position: relative;
-      flex: 1;
-      overflow: auto;
-    }
-
-    .swimlane-divider {
-      position: absolute;
-      left: 0;
-      right: 0;
-      border-top: 1px dashed rgba(229, 169, 60, 0.38);
-      pointer-events: none;
-    }
-    .swimlane-label {
-      position: absolute;
-      left: 12px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: rgba(21, 23, 29, 0.9);
-      border: 1px solid var(--border-hairline);
-      color: var(--text-secondary);
-      pointer-events: none;
-    }
-
-    svg#dag-edges {
-      position: absolute;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-    }
-
-    .dag-node {
-      position: absolute;
-      width: 192px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-card);
-      padding: 8px 10px;
+      padding: 10px 4px;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
-    .dag-node:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, 0.35); }
-    .dag-node.selected { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
-
-    .dag-node.state-clean { border-left: 3px solid var(--accent-green); }
-    .dag-node.state-tainted { border-left: 3px solid var(--accent-orange); }
-    .dag-node.state-shadow {
-      border-color: rgba(229, 169, 60, 0.6);
-      border-left: 3px solid var(--accent-amber);
-    }
-    .dag-node.state-escrowed {
-      border-color: rgba(229, 103, 52, 0.75);
-      border-left: 3px solid var(--accent-orange);
-    }
-    .dag-node.state-reverted {
-      opacity: 0.48;
-      border-style: dashed;
-      border-left: 3px solid var(--text-muted);
-    }
-    .dag-node.state-preserved {
-      border-color: rgba(62, 207, 142, 0.75);
-      box-shadow: 0 0 0 1px rgba(62, 207, 142, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
+    .tab-btn.active {
+      color: var(--text-1);
+      border-bottom-color: var(--hw-terra);
+      background: rgba(255,255,255,0.03);
     }
 
-    .dag-node-top {
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-    .dag-node-agent {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-primary);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 115px;
-    }
-    .dag-node-tool {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-    .dag-node-entity {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--accent-blue);
-      margin-top: 3px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    /* Right Inspector & Zone 4 Escrow/Rewind */
-    .right-panel { grid-column: 3; grid-row: 1; }
-
+    .kv-table {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
     .kv-row {
       display: grid;
-      grid-template-columns: 105px 1fr;
+      grid-template-columns: 98px 1fr;
       gap: 8px;
-      padding: 5px 0;
-      border-bottom: 1px solid var(--border-hairline);
-      font-size: 12px;
-    }
-    .kv-key { color: var(--text-secondary); font-family: var(--font-mono); font-size: 11px; }
-    .kv-val {
-      color: var(--text-primary);
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-1);
       font-family: var(--font-mono);
       font-size: 11px;
-      word-break: break-all;
     }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-k { color: var(--text-3); }
+    .kv-v { color: var(--text-1); word-break: break-all; }
 
-    /* Bottom Row: Zone 4 (Escrow & Rewind) + Zone 5 (Op Feed) */
-    .bottom-left { grid-column: 1 / 3; grid-row: 2; }
-    .bottom-right { grid-column: 3; grid-row: 2; }
-
-    .diff-columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-      height: 100%;
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
     }
-    .diff-box {
-      background: var(--bg-inset);
-      border: 1px solid var(--border-hairline);
-      border-radius: 8px;
+    .p-clean { background: rgba(62,207,142,0.14); color: var(--green); }
+    .p-tainted { background: rgba(229,103,52,0.18); color: var(--orange); }
+    .p-shadow { background: rgba(229,169,60,0.18); color: var(--amber); }
+    .p-reverted { background: rgba(93,99,112,0.25); color: var(--text-2); }
+
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-1);
+      border-radius: 9px;
       padding: 8px 10px;
-      overflow-y: auto;
-    }
-    .diff-item {
       font-family: var(--font-mono);
       font-size: 11px;
-      padding: 4px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     }
-
-    .feed-row {
-      display: grid;
-      grid-template-columns: 36px 82px 95px 1fr 74px 66px;
-      gap: 6px;
-      align-items: center;
-      padding: 4px 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .feed-row:hover { background: rgba(255, 255, 255, 0.04); }
+    .proof-card.bad { border-left: 3px solid var(--hw-terra); }
+    .proof-card.good { border-left: 3px solid var(--green); }
   </style>
 </head>
 <body>
-  <!-- Zone 1: Header / Telemetry Strip -->
-  <header class="telemetry-strip">
-    <div class="brand-group">
-      <div class="brand-mark">
-        <span class="brand-dot"></span>
+  <!-- Zone 1: Top Telemetry & Precision Tick-Ruler Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-led"></span>
         KILLBILL
       </div>
-      <span id="ws-status" class="ws-pill reconnecting">CONNECTING</span>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <span class="label-xs">Total Ops</span>
-        <span id="kpi-ops" class="kpi-val">0</span>
-      </div>
-      <div class="kpi-card">
-        <span class="label-xs">Active Agents</span>
-        <span id="kpi-agents" class="kpi-val">0</span>
-      </div>
-      <div class="kpi-card">
-        <span class="label-xs">Quarantined</span>
-        <span id="kpi-quarantined" class="kpi-val warn">0</span>
-      </div>
-      <div class="kpi-card">
-        <span class="label-xs">Escrowed</span>
-        <span id="kpi-escrowed" class="kpi-val alert">0</span>
-      </div>
-      <div class="kpi-card">
-        <span class="label-xs">Integrity</span>
-        <span id="kpi-integrity" class="kpi-val ok">VALID · 000000</span>
+      <div class="breadcrumb">
+        <span>Microvisor</span>
+        <span>›</span>
+        <strong>Live Causal DAG</strong>
       </div>
     </div>
 
-    <div class="ruler-widget">
-      <div class="ruler-ticks"></div>
-      <div class="ruler-metrics">
-        <span>TT-ID <strong id="m-identify">—</strong></span>
-        <span>TT-Q <strong id="m-quarantine">—</strong></span>
-        <span>TT-REP <strong id="m-repair">—</strong></span>
+    <div class="ruler-bar">
+      <div class="ruler-scale"></div>
+      <div class="ruler-segments">
+        <div class="seg-pill id-seg"><span>TT-IDENTIFY</span><strong id="m-identify">—</strong></div>
+        <div class="seg-pill q-seg"><span>TT-QUARANTINE</span><strong id="m-quarantine">—</strong></div>
+        <div class="seg-pill rep-seg"><span>TT-REPAIR</span><strong id="m-repair">—</strong></div>
       </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="stat-chip"><span class="micro-label">OPS</span><strong id="top-ops">0</strong></div>
+      <div class="stat-chip"><span class="micro-label">AGENTS</span><strong id="top-agents">0</strong></div>
+      <div class="stat-chip"><span class="micro-label">HEAD</span><strong id="top-hash">00000000</strong></div>
+      <span id="ws-pill" class="ws-badge offline">RECONNECTING</span>
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- Zone 3: Agent & Branch Roster -->
-    <section class="panel roster-panel">
-      <div class="panel-header">
-        <span class="label-xs">Agent & Branch Roster</span>
-        <span class="label-xs" id="roster-count">0</span>
+  <!-- Left Hardware Telemetry Rail & Zone 3 Roster -->
+  <aside class="left-rail">
+    <div class="hw-card-stone">
+      <div class="hw-big-row">
+        <span class="micro-label">SHA-256 Chain Integrity</span>
+        <span class="mono" style="font-size:10px; font-weight:700;" id="hw-int-badge">VALID</span>
       </div>
-      <div class="panel-body" id="roster-body"></div>
-    </section>
+      <div class="hw-big-row">
+        <span class="hw-big-num" id="hw-int-pct">100%</span>
+        <span class="mono" style="font-size:11px;" id="hw-ops-verified">0 ops</span>
+      </div>
+      <div class="seg-meter" id="hw-meter"></div>
+    </div>
 
-    <!-- Zone 2: Primary Workspace: Live Causal DAG -->
-    <section class="panel dag-panel">
-      <div class="panel-header">
-        <span class="label-xs">Live Causal DAG · Main vs Shadow Swimlanes</span>
-        <span class="label-xs" id="dag-legend">READ-ONLY OBSERVER</span>
+    <div class="hw-card-terra">
+      <div class="hw-sub-metric">
+        <span class="micro-label">Quarantined</span>
+        <span class="val" id="hw-quarantined">0</span>
       </div>
-      <div class="dag-canvas-wrap" id="dag-wrap">
-        <div class="swimlane-label" style="top: 10px;">MAIN BRANCH</div>
-        <div class="swimlane-divider" id="shadow-divider" style="top: 220px;"></div>
-        <div class="swimlane-label" id="shadow-label" style="top: 228px; color: var(--accent-amber);">SHADOW QUARANTINE</div>
-        <svg id="dag-edges" width="1200" height="500"></svg>
+      <div class="hw-sub-metric">
+        <span class="micro-label">Escrow Held</span>
+        <span class="val" id="hw-escrowed">0</span>
+      </div>
+    </div>
+
+    <div class="roster-section">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="micro-label">Agent & Branch Roster</span>
+        <span class="mono" style="font-size:10px; color:var(--text-2);" id="roster-total">0</span>
+      </div>
+      <div id="roster-list"></div>
+    </div>
+  </aside>
+
+  <!-- Zone 2: Live Causal DAG Stage -->
+  <section class="dag-stage">
+    <div class="dag-viewport" id="dag-viewport">
+      <div class="dag-world" id="dag-world">
+        <div class="lane-header" style="top: 14px;">MAIN BRANCH · PRODUCTION STATE</div>
+        <div class="lane-divider" id="lane-divider" style="top: 290px;"></div>
+        <div class="lane-header" id="shadow-lane-hdr" style="top: 300px; color: var(--amber);">SHADOW QUARANTINE · ISOLATED CoW</div>
+        <svg id="dag-svg" width="1400" height="700"></svg>
         <div id="dag-nodes"></div>
-      </div>
-    </section>
-
-    <!-- Node Inspector Drawer -->
-    <section class="panel right-panel">
-      <div class="panel-header">
-        <span class="label-xs">Node Inspector</span>
-        <span class="label-xs" id="inspector-op-id">SELECT NODE</span>
-      </div>
-      <div class="panel-body" id="inspector-body">
-        <div class="label-xs" style="margin-top: 12px;">Click any DAG node or op feed row to inspect provenance, diffs, SAGA compensation, and SHA-256 hash.</div>
-      </div>
-    </section>
-
-    <!-- Zone 5: Tamper-Evident Operation Feed -->
-    <section class="panel bottom-left">
-      <div class="panel-header">
-        <span class="label-xs">Tamper-Evident SHA-256 Operation Feed</span>
-        <span class="label-xs" id="feed-count">0 entries</span>
-      </div>
-      <div class="panel-body" id="feed-body" style="padding: 4px 10px;"></div>
-    </section>
-
-    <!-- Zone 4: Escrow Outbox & Rewind Diff Panel -->
-    <section class="panel bottom-right">
-      <div class="panel-header">
-        <span class="label-xs">Escrow & Rewind Proof</span>
-      </div>
-      <div class="panel-body" style="padding: 8px;">
-        <div class="diff-columns">
-          <div class="diff-box">
-            <div class="label-xs" style="color: var(--accent-orange); margin-bottom: 4px;">Escrow Outbox</div>
-            <div id="escrow-list"></div>
-          </div>
-          <div class="diff-box">
-            <div class="label-xs" style="color: var(--accent-amber); margin-bottom: 4px;">Reverted Bad</div>
-            <div id="reverted-list"></div>
-          </div>
-          <div class="diff-box">
-            <div class="label-xs" style="color: var(--accent-green); margin-bottom: 4px;">Preserved Healthy</div>
-            <div id="preserved-list"></div>
-          </div>
+        <div class="empty-watermark" id="empty-state">
+          <div class="mono" style="font-size:12px; letter-spacing:0.12em; color:var(--text-2);">AWAITING STREAMABLE HTTP MCP TRAFFIC</div>
+          <div class="micro-label">POST /mcp · READ-ONLY LIVE OBSERVER</div>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+
+    <div class="canvas-controls">
+      <button class="ctrl-btn" onclick="zoomCanvas(-0.1)">−</button>
+      <span class="mono" style="font-size:10px; color:var(--text-2); padding:0 4px;" id="zoom-label">100%</span>
+      <button class="ctrl-btn" onclick="zoomCanvas(0.1)">+</button>
+      <button class="ctrl-btn" onclick="resetZoom()">FIT</button>
+    </div>
+  </section>
+
+  <!-- Right Tabbed Inspector + Zone 4 (Escrow/Rewind) + Zone 5 (Op Feed) -->
+  <aside class="right-drawer">
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="inspector" onclick="switchTab('inspector')">Inspector</button>
+      <button class="tab-btn" data-tab="escrow" onclick="switchTab('escrow')">Escrow</button>
+      <button class="tab-btn" data-tab="rewind" onclick="switchTab('rewind')">Rewind</button>
+      <button class="tab-btn" data-tab="feed" onclick="switchTab('feed')">Op Log</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
 
   <script>
     const state = {
@@ -534,42 +649,77 @@
       agents: [],
       escrow: [],
       lastRewind: null,
-      integrity: { hash_chain_valid: true, head_hash: "0".repeat(64) },
+      integrity: { hash_chain_valid: true, total_ops_verified: 0, head_hash: "0".repeat(64) },
       metrics: {},
       selectedOpId: null,
+      activeTab: "inspector",
+      zoom: 1.0,
     };
 
-    function escapeHtml(val) {
-      return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+    function esc(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    function classifyNode(node) {
-      if (node.status === "REVERTED") return "state-reverted";
-      if (node.status === "ESCROWED") return "state-escrowed";
-      if (node.status === "SHADOW" || (node.branch_id && node.branch_id.startsWith("shadow_"))) return "state-shadow";
-      if (state.lastRewind && (state.lastRewind.preserved_healthy_ops || []).some(p => p.op_id === node.op_id)) {
-        return "state-preserved";
-      }
-      if (node.provenance && node.provenance !== "TRUSTED") return "state-tainted";
-      return "state-clean";
+    function zoomCanvas(delta) {
+      state.zoom = Math.min(1.5, Math.max(0.6, +(state.zoom + delta).toFixed(2)));
+      document.getElementById("dag-world").style.transform = `scale(${state.zoom})`;
+      document.getElementById("zoom-label").textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+    function resetZoom() {
+      state.zoom = 1.0;
+      zoomCanvas(0);
     }
 
-    function renderHeader() {
-      document.getElementById("kpi-ops").textContent = state.nodes.length;
-      document.getElementById("kpi-agents").textContent = state.agents.length;
-      const qCount = state.agents.filter(a => a.quarantine_mode && a.quarantine_mode !== "none").length;
-      document.getElementById("kpi-quarantined").textContent = qCount;
-      const escHeld = state.escrow.filter(e => e.state === "HELD").length;
-      document.getElementById("kpi-escrowed").textContent = escHeld;
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      renderDrawer();
+    }
 
-      const intEl = document.getElementById("kpi-integrity");
-      const shortHash = (state.integrity?.head_hash || "000000").slice(0, 8);
+    function selectNode(opId) {
+      state.selectedOpId = opId;
+      state.activeTab = "inspector";
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === "inspector");
+      });
+      renderDAG();
+      renderDrawer();
+    }
+
+    function nodeStateClass(n) {
+      if (n.status === "REVERTED") return "st-reverted";
+      if (n.status === "ESCROWED") return "st-escrowed";
+      if (n.status === "SHADOW" || (n.branch_id && n.branch_id.startsWith("shadow_"))) return "st-shadow";
+      if (state.lastRewind && (state.lastRewind.preserved_healthy_ops || []).some(p => p.op_id === n.op_id)) return "st-preserved";
+      if (n.provenance && n.provenance !== "TRUSTED") return "st-tainted";
+      return "st-clean";
+    }
+
+    function renderTelemetry() {
+      document.getElementById("top-ops").textContent = state.nodes.length;
+      document.getElementById("top-agents").textContent = state.agents.length;
+      const head = (state.integrity?.head_hash || "00000000").slice(0, 8);
+      document.getElementById("top-hash").textContent = head;
+
       const valid = state.integrity?.hash_chain_valid !== false;
-      intEl.textContent = `${valid ? "VALID" : "INVALID"} · ${shortHash}`;
-      intEl.className = `kpi-val ${valid ? "ok" : "alert"}`;
+      document.getElementById("hw-int-badge").textContent = valid ? "VALID" : "TAMPERED";
+      document.getElementById("hw-int-pct").textContent = valid ? "100%" : "FAIL";
+      document.getElementById("hw-ops-verified").textContent = `${state.integrity?.total_ops_verified ?? state.nodes.length} ops`;
+
+      // 16-bar segmented hardware meter
+      const meter = document.getElementById("hw-meter");
+      const activeBars = valid ? Math.min(16, Math.max(4, state.nodes.length)) : 16;
+      meter.innerHTML = Array.from({ length: 16 }, (_, i) => {
+        const cls = !valid ? "alert" : i < activeBars ? "on" : "";
+        return `<div class="seg-bar ${cls}"></div>`;
+      }).join("");
+
+      const qCount = state.agents.filter(a => a.quarantine_mode && a.quarantine_mode !== "none").length;
+      const escHeld = state.escrow.filter(e => e.state === "HELD").length;
+      document.getElementById("hw-quarantined").textContent = qCount;
+      document.getElementById("hw-escrowed").textContent = escHeld;
 
       const m = state.metrics || {};
       document.getElementById("m-identify").textContent = m.tt_identify_ms != null ? `${m.tt_identify_ms}ms` : "—";
@@ -579,170 +729,179 @@
     }
 
     function renderRoster() {
-      const body = document.getElementById("roster-body");
-      document.getElementById("roster-count").textContent = state.agents.length;
-      const mainAgents = state.agents.filter(a => !a.branch_id || a.branch_id === "main");
-      const shadowAgents = state.agents.filter(a => a.branch_id && a.branch_id.startsWith("shadow_"));
-
-      const card = (a, isShadow) => `
-        <div class="agent-card ${isShadow ? "quarantined" : ""}">
-          <div>
-            <div class="mono" style="font-weight:600; font-size:12px;">${escapeHtml(a.agent_id)}</div>
-            <div class="label-xs">${escapeHtml(a.branch_id || "main")} · ${escapeHtml(a.quarantine_mode || "none")}</div>
-          </div>
-          <span class="badge ${a.taint_level === "TAINTED" ? "badge-tainted" : "badge-clean"}">${escapeHtml(a.taint_level || "CLEAN")}</span>
-        </div>`;
-
-      body.innerHTML =
-        `<div class="branch-group-title">MAIN BRANCH (${mainAgents.length})</div>` +
-        (mainAgents.map(a => card(a, false)).join("") || `<div class="label-xs">No active main agents</div>`) +
-        `<div class="branch-group-title" style="color:var(--accent-amber);">SHADOW QUARANTINE (${shadowAgents.length})</div>` +
-        (shadowAgents.map(a => card(a, true)).join("") || `<div class="label-xs">None quarantined</div>`);
+      document.getElementById("roster-total").textContent = state.agents.length;
+      const list = document.getElementById("roster-list");
+      if (!state.agents.length) {
+        list.innerHTML = `<div class="micro-label" style="margin-top:8px;">No agents registered</div>`;
+        return;
+      }
+      list.innerHTML = state.agents.map(a => {
+        const isShadow = a.branch_id && a.branch_id.startsWith("shadow_");
+        const pillCls = a.taint_level === "TAINTED" ? "p-tainted" : "p-clean";
+        return `
+          <div class="roster-item ${isShadow ? "shadow" : ""}">
+            <div>
+              <div class="mono" style="font-weight:600; font-size:11px;">${esc(a.agent_id)}</div>
+              <div class="micro-label">${esc(a.branch_id || "main")} · ${esc(a.quarantine_mode || "none")}</div>
+            </div>
+            <span class="pill ${pillCls}">${esc(a.taint_level || "CLEAN")}</span>
+          </div>`;
+      }).join("");
     }
 
     function renderDAG() {
-      const nodesWrap = document.getElementById("dag-nodes");
-      const svg = document.getElementById("dag-edges");
+      const emptyEl = document.getElementById("empty-state");
+      emptyEl.style.display = state.nodes.length ? "none" : "flex";
+
       const mainNodes = state.nodes.filter(n => !n.branch_id || n.branch_id === "main");
       const shadowNodes = state.nodes.filter(n => n.branch_id && n.branch_id.startsWith("shadow_"));
 
-      const colWidth = 225;
-      const positions = {};
-      mainNodes.forEach((n, idx) => {
-        positions[n.op_id] = { x: 24 + (idx % 6) * colWidth, y: 42 + Math.floor(idx / 6) * 86 };
+      const pos = {};
+      const colW = 260;
+      const rowH = 112;
+      mainNodes.forEach((n, i) => {
+        pos[n.op_id] = { x: 28 + (i % 5) * colW, y: 50 + Math.floor(i / 5) * rowH };
       });
-      const mainRows = Math.max(1, Math.ceil(mainNodes.length / 6));
-      const shadowTop = 48 + mainRows * 86 + 24;
-      document.getElementById("shadow-divider").style.top = `${shadowTop - 14}px`;
-      document.getElementById("shadow-label").style.top = `${shadowTop - 6}px`;
+      const mainRows = Math.max(1, Math.ceil(mainNodes.length / 5));
+      const divY = 54 + mainRows * rowH + 22;
+      document.getElementById("lane-divider").style.top = `${divY}px`;
+      document.getElementById("shadow-lane-hdr").style.top = `${divY + 10}px`;
 
-      shadowNodes.forEach((n, idx) => {
-        positions[n.op_id] = { x: 24 + (idx % 6) * colWidth, y: shadowTop + 22 + Math.floor(idx / 6) * 86 };
+      shadowNodes.forEach((n, i) => {
+        pos[n.op_id] = { x: 28 + (i % 5) * colW, y: divY + 42 + Math.floor(i / 5) * rowH };
       });
 
-      const maxX = Math.max(1100, ...Object.values(positions).map(p => p.x + 240));
-      const maxY = Math.max(420, ...Object.values(positions).map(p => p.y + 120));
+      const maxX = Math.max(1200, ...Object.values(pos).map(p => p.x + 280));
+      const maxY = Math.max(620, ...Object.values(pos).map(p => p.y + 140));
+      const svg = document.getElementById("dag-svg");
       svg.setAttribute("width", maxX);
       svg.setAttribute("height", maxY);
+      document.getElementById("dag-world").style.width = `${maxX}px`;
+      document.getElementById("dag-world").style.height = `${maxY}px`;
 
-      nodesWrap.innerHTML = state.nodes.map(n => {
-        const pos = positions[n.op_id] || { x: 24, y: 42 };
-        const cls = classifyNode(n);
-        const sel = state.selectedOpId === n.op_id ? "selected" : "";
-        const statusCls = n.status === "SHADOW" ? "badge-shadow" : n.status === "REVERTED" ? "badge-reverted" : (n.provenance !== "TRUSTED" ? "badge-tainted" : "badge-clean");
+      document.getElementById("dag-nodes").innerHTML = state.nodes.map(n => {
+        const p = pos[n.op_id] || { x: 28, y: 50 };
+        const stCls = nodeStateClass(n);
+        const selCls = state.selectedOpId === n.op_id ? "selected" : "";
+        const pillCls = n.status === "SHADOW" ? "p-shadow" : n.status === "REVERTED" ? "p-reverted" : (n.provenance !== "TRUSTED" ? "p-tainted" : "p-clean");
+        const valText = n.new_val != null ? (typeof n.new_val === "object" ? JSON.stringify(n.new_val).slice(0, 18) : String(n.new_val)) : "—";
         return `
-          <div class="dag-node ${cls} ${sel}" style="left:${pos.x}px; top:${pos.y}px;" onclick="selectNode('${escapeHtml(n.op_id)}')">
-            <div class="dag-node-top">
-              <span class="dag-node-agent">${escapeHtml(n.agent_id)}</span>
-              <span class="badge ${statusCls}">${escapeHtml(n.status)}</span>
+          <div class="node-card ${stCls} ${selCls}" style="left:${p.x}px; top:${p.y}px;" onclick="selectNode('${esc(n.op_id)}')">
+            <div class="port-dot port-in"></div>
+            <div class="port-dot port-out"></div>
+            <div class="node-head">
+              <span class="node-title">${esc(n.tool_name)}</span>
+              <span class="pill ${pillCls}">${esc(n.status)}</span>
             </div>
-            <div class="dag-node-tool">${escapeHtml(n.tool_name)}</div>
-            <div class="dag-node-entity">${escapeHtml(n.entity_key || "—")}</div>
+            <div class="node-grid">
+              <div><div class="node-cell-k">AGENT</div><div class="node-cell-v">${esc(n.agent_id)}</div></div>
+              <div><div class="node-cell-k">ENTITY</div><div class="node-cell-v" style="color:var(--blue);">${esc(n.entity_key || "—")}</div></div>
+              <div><div class="node-cell-k">PROV</div><div class="node-cell-v">${esc(n.provenance)}</div></div>
+              <div><div class="node-cell-k">VALUE</div><div class="node-cell-v">${esc(valText)}</div></div>
+            </div>
           </div>`;
       }).join("");
 
       svg.innerHTML = state.edges.map(e => {
-        const a = positions[e.from];
-        const b = positions[e.to];
+        const a = pos[e.from];
+        const b = pos[e.to];
         if (!a || !b) return "";
-        const x1 = a.x + 192, y1 = a.y + 34;
-        const x2 = b.x, y2 = b.y + 34;
+        const x1 = a.x + 224, y1 = a.y + 48;
+        const x2 = b.x, y2 = b.y + 48;
         const cx = (x1 + x2) / 2;
-        const color = e.kind === "VALUE_MATCH" ? "#e56734" : e.kind === "RAW" ? "#e5a93c" : "#7c69ef";
+        const color = e.kind === "VALUE_MATCH" ? "#e56734" : e.kind === "RAW" ? "#e5a93c" : "#8b7bff";
+        const mx = cx, my = (y1 + y2) / 2;
         return `
-          <path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="1.8" stroke-opacity="0.85" />
-          <rect x="${cx - 32}" y="${(y1 + y2) / 2 - 9}" width="64" height="16" rx="4" fill="#15171d" stroke="${color}" stroke-width="1" />
-          <text x="${cx}" y="${(y1 + y2) / 2 + 2}" text-anchor="middle" fill="${color}" font-family="JetBrains Mono, monospace" font-size="8">${escapeHtml(e.kind)}</text>
+          <path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="2" stroke-opacity="0.85" />
+          <circle cx="${mx}" cy="${my}" r="12" fill="#14161d" stroke="${color}" stroke-width="1.5" />
+          <text x="${mx}" y="${my + 3}" text-anchor="middle" fill="${color}" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700">${esc(e.kind.slice(0, 3))}</text>
         `;
       }).join("");
     }
 
-    function selectNode(opId) {
-      state.selectedOpId = opId;
-      renderDAG();
-      const node = state.nodes.find(n => n.op_id === opId);
-      const el = document.getElementById("inspector-body");
-      document.getElementById("inspector-op-id").textContent = opId || "SELECT NODE";
-      if (!node) return;
-      const rows = [
-        ["op_id", node.op_id],
-        ["agent_id", node.agent_id],
-        ["branch_id", node.branch_id],
-        ["tool_name", node.tool_name],
-        ["entity_key", node.entity_key],
-        ["provenance", node.provenance],
-        ["status", node.status],
-        ["old_val", JSON.stringify(node.old_val)],
-        ["new_val", JSON.stringify(node.new_val)],
-        ["read_deps", JSON.stringify(node.read_deps)],
-        ["compensate", JSON.stringify(node.compensate)],
-        ["entry_hash", node.entry_hash],
-      ];
-      el.innerHTML = rows.map(([k, v]) => `
-        <div class="kv-row">
-          <div class="kv-key">${escapeHtml(k)}</div>
-          <div class="kv-val">${escapeHtml(v ?? "null")}</div>
-        </div>`).join("");
-    }
-
-    function renderFeed() {
-      const body = document.getElementById("feed-body");
-      document.getElementById("feed-count").textContent = `${state.nodes.length} entries`;
-      body.innerHTML = [...state.nodes].reverse().map(n => {
-        const ts = new Date(n.ts_ms || Date.now()).toLocaleTimeString();
-        const shortHash = (n.entry_hash || "").slice(0, 8);
-        return `
-          <div class="feed-row" onclick="selectNode('${escapeHtml(n.op_id)}')">
-            <span style="color:var(--text-muted);">#${escapeHtml(n.seq)}</span>
-            <span style="color:var(--text-secondary);">${escapeHtml(ts)}</span>
-            <span>${escapeHtml(n.agent_id)}</span>
-            <span style="color:var(--accent-blue);">${escapeHtml(n.tool_name)} · ${escapeHtml(n.entity_key || "—")}</span>
-            <span>${escapeHtml(n.status)}</span>
-            <span style="color:var(--text-muted);">${escapeHtml(shortHash)}</span>
-          </div>`;
-      }).join("");
-    }
-
-    function renderEscrowAndRewind() {
-      const escEl = document.getElementById("escrow-list");
-      escEl.innerHTML = state.escrow.map(e => `
-        <div class="diff-item">
-          <div><strong>${escapeHtml(e.tool_name)}</strong> [${escapeHtml(e.state)}]</div>
-          <div style="color:var(--text-secondary);">${escapeHtml(e.agent_id)} · ${escapeHtml(e.reason)}</div>
-        </div>`).join("") || `<div class="label-xs">No escrowed calls</div>`;
-
-      const revEl = document.getElementById("reverted-list");
-      const presEl = document.getElementById("preserved-list");
-      const rw = state.lastRewind;
-      revEl.innerHTML = (rw?.reverted_ops || []).map(r => `
-        <div class="diff-item">
-          <div>${escapeHtml(r.entity)} → <strong>${escapeHtml(JSON.stringify(r.restored_val))}</strong></div>
-          <div style="color:var(--text-secondary);">${escapeHtml(r.reason)}</div>
-        </div>`).join("") || `<div class="label-xs">No rewind yet</div>`;
-
-      presEl.innerHTML = (rw?.preserved_healthy_ops || []).map(p => `
-        <div class="diff-item">
-          <div>${escapeHtml(p.entity)} (${escapeHtml(p.replayed_delta != null ? `delta ${p.replayed_delta}` : JSON.stringify(p.value))})</div>
-          <div style="color:var(--accent-green);">${escapeHtml(p.reason)}</div>
-        </div>`).join("") || `<div class="label-xs">No preserved ops yet</div>`;
+    function renderDrawer() {
+      const body = document.getElementById("drawer-body");
+      if (state.activeTab === "inspector") {
+        const node = state.nodes.find(n => n.op_id === state.selectedOpId) || state.nodes[state.nodes.length - 1];
+        if (!node) {
+          body.innerHTML = `<div class="micro-label">Select a node on the canvas to inspect provenance, diffs, SAGA compensation, and SHA-256 hash.</div>`;
+          return;
+        }
+        const rows = [
+          ["op_id", node.op_id],
+          ["agent_id", node.agent_id],
+          ["branch_id", node.branch_id],
+          ["tool_name", node.tool_name],
+          ["entity_key", node.entity_key],
+          ["provenance", node.provenance],
+          ["status", node.status],
+          ["old_val", JSON.stringify(node.old_val)],
+          ["new_val", JSON.stringify(node.new_val)],
+          ["read_deps", JSON.stringify(node.read_deps)],
+          ["compensate", JSON.stringify(node.compensate)],
+          ["entry_hash", node.entry_hash],
+        ];
+        body.innerHTML = `<div class="kv-table">${rows.map(([k, v]) => `
+          <div class="kv-row"><div class="kv-k">${esc(k)}</div><div class="kv-v">${esc(v ?? "null")}</div></div>
+        `).join("")}</div>`;
+      } else if (state.activeTab === "escrow") {
+        body.innerHTML = state.escrow.length
+          ? state.escrow.map(e => `
+            <div class="proof-card bad">
+              <div style="display:flex; justify-content:space-between;"><strong>${esc(e.tool_name)}</strong><span class="pill p-tainted">${esc(e.state)}</span></div>
+              <div style="color:var(--text-2); margin-top:4px;">${esc(e.agent_id)} · ${esc(e.reason)}</div>
+            </div>`).join("")
+          : `<div class="micro-label">No escrowed irreversible calls</div>`;
+      } else if (state.activeTab === "rewind") {
+        const rw = state.lastRewind;
+        if (!rw) {
+          body.innerHTML = `<div class="micro-label">No selective rewind executed yet</div>`;
+          return;
+        }
+        const rev = (rw.reverted_ops || []).map(r => `
+          <div class="proof-card bad">
+            <div><strong>${esc(r.entity)}</strong> → ${esc(JSON.stringify(r.restored_val))}</div>
+            <div style="color:var(--text-2);">${esc(r.reason)}</div>
+          </div>`).join("");
+        const pres = (rw.preserved_healthy_ops || []).map(p => `
+          <div class="proof-card good">
+            <div><strong>${esc(p.entity)}</strong> (${esc(p.replayed_delta != null ? `delta ${p.replayed_delta}` : JSON.stringify(p.value))})</div>
+            <div style="color:var(--green);">${esc(p.reason)}</div>
+          </div>`).join("");
+        body.innerHTML = `
+          <div class="micro-label" style="color:var(--orange);">Reverted Bad Changes</div>
+          ${rev || `<div class="micro-label">None</div>`}
+          <div class="micro-label" style="color:var(--green); margin-top:6px;">Preserved Healthy Work</div>
+          ${pres || `<div class="micro-label">None</div>`}
+        `;
+      } else {
+        body.innerHTML = [...state.nodes].reverse().map(n => `
+          <div class="proof-card" style="cursor:pointer;" onclick="selectNode('${esc(n.op_id)}')">
+            <div style="display:flex; justify-content:space-between;">
+              <span>#${esc(n.seq)} <strong>${esc(n.agent_id)}</strong></span>
+              <span class="pill p-clean">${esc(n.status)}</span>
+            </div>
+            <div style="color:var(--blue); margin-top:2px;">${esc(n.tool_name)} · ${esc(n.entity_key || "—")}</div>
+            <div style="color:var(--text-3); margin-top:2px;">${esc((n.entry_hash || "").slice(0, 16))}</div>
+          </div>`).join("") || `<div class="micro-label">No operations logged</div>`;
+      }
     }
 
     function renderAll() {
-      renderHeader();
+      renderTelemetry();
       renderRoster();
       renderDAG();
-      renderFeed();
-      renderEscrowAndRewind();
+      renderDrawer();
     }
 
     function connectWS() {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(`${proto}//${location.host}/ws`);
-      const pill = document.getElementById("ws-status");
+      const pill = document.getElementById("ws-pill");
 
       ws.onopen = () => {
         pill.textContent = "LIVE";
-        pill.classList.remove("reconnecting");
+        pill.classList.remove("offline");
       };
 
       ws.onmessage = (evt) => {
@@ -758,7 +917,6 @@
           renderAll();
           return;
         }
-        // Incremental updates
         const p = msg.payload || {};
         if (msg.event === "OP_LOGGED" || msg.event === "ALERT_RAISED") {
           const idx = state.nodes.findIndex(n => n.op_id === p.op_id);
@@ -776,27 +934,15 @@
           };
           if (idx >= 0) state.nodes[idx] = { ...state.nodes[idx], ...item };
           else state.nodes.push(item);
-          if (Array.isArray(p.edges)) {
-            p.edges.forEach(e => state.edges.push(e));
-          }
+          if (Array.isArray(p.edges)) p.edges.forEach(e => state.edges.push(e));
         } else if (msg.event === "AGENT_QUARANTINED") {
           (p.quarantined_agents || []).forEach(aid => {
-            const existing = state.agents.find(a => a.agent_id === aid);
-            if (existing) {
-              existing.branch_id = p.branch_id;
-              existing.quarantine_mode = p.mode;
-            } else {
-              state.agents.push({ agent_id: aid, branch_id: p.branch_id, quarantine_mode: p.mode, taint_level: "TAINTED" });
-            }
+            const ex = state.agents.find(a => a.agent_id === aid);
+            if (ex) { ex.branch_id = p.branch_id; ex.quarantine_mode = p.mode; }
+            else state.agents.push({ agent_id: aid, branch_id: p.branch_id, quarantine_mode: p.mode, taint_level: "TAINTED" });
           });
         } else if (msg.event === "ESCROW_HELD") {
-          state.escrow.unshift({
-            escrow_id: p.escrow_id,
-            agent_id: p.agent_id,
-            tool_name: p.tool_name,
-            reason: p.reason,
-            state: "HELD",
-          });
+          state.escrow.unshift({ escrow_id: p.escrow_id, agent_id: p.agent_id, tool_name: p.tool_name, reason: p.reason, state: "HELD" });
         } else if (msg.event === "REWIND_EXECUTED") {
           state.lastRewind = p;
           if (p.duration_ms != null) state.metrics.tt_repair_ms = p.duration_ms;
@@ -808,11 +954,12 @@
 
       ws.onclose = () => {
         pill.textContent = "RECONNECTING";
-        pill.classList.add("reconnecting");
+        pill.classList.add("offline");
         setTimeout(connectWS, 1500);
       };
     }
 
+    renderAll();
     connectWS();
   </script>
 </body>

@@ -278,16 +278,18 @@
     .hw-card {
       background: var(--card-stone);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      border-radius: 16px;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
     .hw-card.rust {
       background: var(--rust);
       color: #FFFFFF;
-      border-color: transparent;
+      border-color: rgba(20, 20, 20, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .hw-card.rust .micro { color: rgba(255,255,255,0.78); }
 
@@ -504,16 +506,16 @@
     }
     .z-btn:hover { background: var(--card-stone); }
 
-    /* Floating Top-Left Expandable Node Inspector Card */
+    /* Floating Top-Right Expandable Node Inspector Card */
     .inspector-float {
       position: absolute;
       top: 16px;
-      left: 16px;
+      right: 16px;
       width: 248px;
       background: var(--card-white);
       border: 1px solid var(--border-strong);
       border-radius: 16px;
-      box-shadow: 0 10px 28px rgba(20, 20, 20, 0.12);
+      box-shadow: 0 12px 32px rgba(20, 20, 20, 0.12);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -766,6 +768,22 @@
         <div class="seg-bars" id="meter-velocity"></div>
       </div>
 
+      <div class="hw-card">
+        <div class="hw-row">
+          <span class="micro">Trust Gauge</span>
+          <span class="mono" style="font-size:10px; font-weight:700;" id="hw-trust-pct">100%</span>
+        </div>
+        <svg viewBox="0 0 180 68" width="100%" height="58" style="display:block;">
+          <path d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="rgba(20,20,20,0.12)" stroke-width="11" stroke-linecap="round" />
+          <path id="trust-arc" d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="#141414" stroke-width="11" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="0" />
+          <circle id="trust-knob" cx="160" cy="58" r="5" fill="#C85A24" stroke="#FFFFFF" stroke-width="2" />
+        </svg>
+        <div class="hw-row">
+          <span class="micro">Clean Ops</span>
+          <span class="mono" style="font-size:11px; font-weight:700;" id="hw-clean-ratio">0 / 0</span>
+        </div>
+      </div>
+
       <div class="hw-card rust">
         <div class="hw-row">
           <span class="micro">Quarantined</span>
@@ -803,9 +821,9 @@
 
       <div class="dag-viewport">
         <div class="dag-world" id="dag-world">
-          <div class="swim-label" style="top:16px; left:284px;">MAIN BRANCH · TRUSTED PRODUCTION</div>
+          <div class="swim-label" style="top:16px; left:24px;">MAIN BRANCH · TRUSTED PRODUCTION</div>
           <div class="swim-line" id="swim-line" style="top:290px;"></div>
-          <div class="swim-label shadow-lbl" id="shadow-lbl" style="top:300px; left:284px;">SHADOW_* · ISOLATED QUARANTINE</div>
+          <div class="swim-label shadow-lbl" id="shadow-lbl" style="top:300px; left:24px;">SHADOW_* · ISOLATED QUARANTINE</div>
           <svg id="dag-svg" width="1300" height="640"></svg>
           <div id="dag-nodes"></div>
         </div>
@@ -860,6 +878,22 @@
         <span class="micro">Verified Entries</span>
         <span class="hw-num mono" id="lg-total">0</span>
       </div>
+      <div class="hw-card">
+        <div class="hw-row">
+          <span class="micro">Trust Gauge</span>
+          <span class="mono" style="font-size:10px; font-weight:700;" id="hw-trust-pct">100%</span>
+        </div>
+        <svg viewBox="0 0 180 68" width="100%" height="58" style="display:block;">
+          <path d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="rgba(20,20,20,0.12)" stroke-width="11" stroke-linecap="round" />
+          <path id="trust-arc" d="M 20 58 A 70 70 0 0 1 160 58" fill="none" stroke="#141414" stroke-width="11" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="0" />
+          <circle id="trust-knob" cx="160" cy="58" r="5" fill="#C85A24" stroke="#FFFFFF" stroke-width="2" />
+        </svg>
+        <div class="hw-row">
+          <span class="micro">Clean Ops</span>
+          <span class="mono" style="font-size:11px; font-weight:700;" id="hw-clean-ratio">0 / 0</span>
+        </div>
+      </div>
+
       <div class="hw-card rust">
         <span class="micro">Active Quarantines</span>
         <span class="hw-num mono" id="lg-q">0</span>
@@ -995,6 +1029,23 @@
       document.getElementById("meter-escrow").innerHTML = Array.from({ length: 16 }, (_, i) =>
         `<div class="seg-tick ${i < escBars ? "on" : ""}"></div>`
       ).join("");
+
+      const totalOps = state.nodes.length;
+      const cleanOps = state.nodes.filter(n => n.provenance === "TRUSTED" && n.status !== "REVERTED").length;
+      const ratio = totalOps ? cleanOps / totalOps : 1;
+      document.getElementById("hw-trust-pct").textContent = `${Math.round(ratio * 100)}%`;
+      document.getElementById("hw-clean-ratio").textContent = `${cleanOps} / ${totalOps}`;
+      const arc = document.getElementById("trust-arc");
+      if (arc) {
+        arc.setAttribute("stroke-dashoffset", String(Math.round(220 * (1 - ratio))));
+        arc.setAttribute("stroke", ratio < 0.7 ? "#C85A24" : "#141414");
+      }
+      const knob = document.getElementById("trust-knob");
+      if (knob) {
+        const angle = Math.PI * (1 - ratio);
+        knob.setAttribute("cx", String((90 + 70 * Math.cos(angle)).toFixed(1)));
+        knob.setAttribute("cy", String((58 - 70 * Math.sin(angle)).toFixed(1)));
+      }
     }
 
     function renderRoster() {
@@ -1031,8 +1082,8 @@
       const pos = {};
       const colW = 262, rowH = 112;
 
-      mainNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: 74 + Math.floor(i / 5) * rowH }; });
-      const divY = 78 + Math.max(1, Math.ceil(mainNodes.length / 5)) * rowH + 22;
+      mainNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: 54 + Math.floor(i / 5) * rowH }; });
+      const divY = 58 + Math.max(1, Math.ceil(mainNodes.length / 5)) * rowH + 22;
       document.getElementById("swim-line").style.top = `${divY}px`;
       document.getElementById("shadow-lbl").style.top = `${divY + 10}px`;
       shadowNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: divY + 42 + Math.floor(i / 5) * rowH }; });

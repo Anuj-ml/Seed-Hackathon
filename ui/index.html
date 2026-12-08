@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KILLBILL // MCP Microvisor Telemetry</title>
+  <style>
+    :root {
+      --bg-canvas: #0d0e12;
+      --bg-panel: #15171d;
+      --bg-elevated: #1b1e26;
+      --bg-inset: #101217;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f0f0ec;
+      --text-secondary: #8a8f99;
+      --text-muted: #5c6270;
+      --accent-orange: #e56734;
+      --accent-green: #3ecf8e;
+      --accent-amber: #e5a93c;
+      --accent-violet: #7c69ef;
+      --accent-blue: #4c8dff;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      --radius-panel: 12px;
+      --radius-card: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .label-xs {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    /* Zone 1: Header & Telemetry Strip */
+    header.telemetry-strip {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 10px 18px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 20px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 10px rgba(229, 103, 52, 0.7);
+    }
+
+    .ws-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(62, 207, 142, 0.12);
+      color: var(--accent-green);
+      border: 1px solid rgba(62, 207, 142, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ws-pill.reconnecting {
+      background: rgba(229, 103, 52, 0.14);
+      color: var(--accent-orange);
+      border-color: rgba(229, 103, 52, 0.35);
+    }
+
+    .kpi-grid {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .kpi-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-width: 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .kpi-val.warn { color: var(--accent-amber); }
+    .kpi-val.alert { color: var(--accent-orange); }
+    .kpi-val.ok { color: var(--accent-green); }
+
+    /* Precision Tick-Ruler Timeline */
+    .ruler-widget {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-width: 280px;
+    }
+    .ruler-ticks {
+      height: 10px;
+      background-image: repeating-linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.25) 0 1px,
+        transparent 1px 6px
+      );
+      border-bottom: 1px solid var(--border-strong);
+      margin-bottom: 5px;
+      position: relative;
+    }
+    .ruler-metrics {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .ruler-metrics span strong {
+      color: var(--accent-orange);
+      font-weight: 600;
+    }
+
+    /* Main Workspace Grid */
+    main.workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 270px 1fr 340px;
+      grid-template-rows: 1fr 220px;
+      gap: 10px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-panel);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .panel-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Zone 3: Agent & Branch Roster (Left) */
+    .roster-panel { grid-column: 1; grid-row: 1; }
+
+    .branch-group-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin: 8px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .agent-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .agent-card.quarantined {
+      border-color: rgba(229, 169, 60, 0.45);
+      background: rgba(229, 169, 60, 0.07);
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-clean { background: rgba(62, 207, 142, 0.14); color: var(--accent-green); }
+    .badge-tainted { background: rgba(229, 103, 52, 0.16); color: var(--accent-orange); }
+    .badge-shadow { background: rgba(229, 169, 60, 0.16); color: var(--accent-amber); }
+    .badge-reverted { background: rgba(92, 98, 112, 0.25); color: var(--text-secondary); }
+
+    /* Zone 2: Live Causal DAG Canvas (Center) */
+    .dag-panel {
+      grid-column: 2;
+      grid-row: 1;
+      position: relative;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .dag-canvas-wrap {
+      position: relative;
+      flex: 1;
+      overflow: auto;
+    }
+
+    .swimlane-divider {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed rgba(229, 169, 60, 0.38);
+      pointer-events: none;
+    }
+    .swimlane-label {
+      position: absolute;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(21, 23, 29, 0.9);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    svg#dag-edges {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+    .dag-node {
+      position: absolute;
+      width: 192px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-card);
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .dag-node:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, 0.35); }
+    .dag-node.selected { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+
+    .dag-node.state-clean { border-left: 3px solid var(--accent-green); }
+    .dag-node.state-tainted { border-left: 3px solid var(--accent-orange); }
+    .dag-node.state-shadow {
+      border-color: rgba(229, 169, 60, 0.6);
+      border-left: 3px solid var(--accent-amber);
+    }
+    .dag-node.state-escrowed {
+      border-color: rgba(229, 103, 52, 0.75);
+      border-left: 3px solid var(--accent-orange);
+    }
+    .dag-node.state-reverted {
+      opacity: 0.48;
+      border-style: dashed;
+      border-left: 3px solid var(--text-muted);
+    }
+    .dag-node.state-preserved {
+      border-color: rgba(62, 207, 142, 0.75);
+      box-shadow: 0 0 0 1px rgba(62, 207, 142, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .dag-node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .dag-node-agent {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 115px;
+    }
+    .dag-node-tool {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .dag-node-entity {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent-blue);
+      margin-top: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Right Inspector & Zone 4 Escrow/Rewind */
+    .right-panel { grid-column: 3; grid-row: 1; }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 12px;
+    }
+    .kv-key { color: var(--text-secondary); font-family: var(--font-mono); font-size: 11px; }
+    .kv-val {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    /* Bottom Row: Zone 4 (Escrow & Rewind) + Zone 5 (Op Feed) */
+    .bottom-left { grid-column: 1 / 3; grid-row: 2; }
+    .bottom-right { grid-column: 3; grid-row: 2; }
+
+    .diff-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      height: 100%;
+    }
+    .diff-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 8px 10px;
+      overflow-y: auto;
+    }
+    .diff-item {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .feed-row {
+      display: grid;
+      grid-template-columns: 36px 82px 95px 1fr 74px 66px;
+      gap: 6px;
+      align-items: center;
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .feed-row:hover { background: rgba(255, 255, 255, 0.04); }
+  </style>
+</head>
+<body>
+  <!-- Zone 1: Header / Telemetry Strip -->
+  <header class="telemetry-strip">
+    <div class="brand-group">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        KILLBILL
+      </div>
+      <span id="ws-status" class="ws-pill reconnecting">CONNECTING</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="label-xs">Total Ops</span>
+        <span id="kpi-ops" class="kpi-val">0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="label-xs">Active Agents</span>
+        <span id="kpi-agents" class="kpi-val">0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="label-xs">Quarantined</span>
+        <span id="kpi-quarantined" class="kpi-val warn">0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="label-xs">Escrowed</span>
+        <span id="kpi-escrowed" class="kpi-val alert">0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="label-xs">Integrity</span>
+        <span id="kpi-integrity" class="kpi-val ok">VALID · 000000</span>
+      </div>
+    </div>
+
+    <div class="ruler-widget">
+      <div class="ruler-ticks"></div>
+      <div class="ruler-metrics">
+        <span>TT-ID <strong id="m-identify">—</strong></span>
+        <span>TT-Q <strong id="m-quarantine">—</strong></span>
+        <span>TT-REP <strong id="m-repair">—</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Zone 3: Agent & Branch Roster -->
+    <section class="panel roster-panel">
+      <div class="panel-header">
+        <span class="label-xs">Agent & Branch Roster</span>
+        <span class="label-xs" id="roster-count">0</span>
+      </div>
+      <div class="panel-body" id="roster-body"></div>
+    </section>
+
+    <!-- Zone 2: Primary Workspace: Live Causal DAG -->
+    <section class="panel dag-panel">
+      <div class="panel-header">
+        <span class="label-xs">Live Causal DAG · Main vs Shadow Swimlanes</span>
+        <span class="label-xs" id="dag-legend">READ-ONLY OBSERVER</span>
+      </div>
+      <div class="dag-canvas-wrap" id="dag-wrap">
+        <div class="swimlane-label" style="top: 10px;">MAIN BRANCH</div>
+        <div class="swimlane-divider" id="shadow-divider" style="top: 220px;"></div>
+        <div class="swimlane-label" id="shadow-label" style="top: 228px; color: var(--accent-amber);">SHADOW QUARANTINE</div>
+        <svg id="dag-edges" width="1200" height="500"></svg>
+        <div id="dag-nodes"></div>
+      </div>
+    </section>
+
+    <!-- Node Inspector Drawer -->
+    <section class="panel right-panel">
+      <div class="panel-header">
+        <span class="label-xs">Node Inspector</span>
+        <span class="label-xs" id="inspector-op-id">SELECT NODE</span>
+      </div>
+      <div class="panel-body" id="inspector-body">
+        <div class="label-xs" style="margin-top: 12px;">Click any DAG node or op feed row to inspect provenance, diffs, SAGA compensation, and SHA-256 hash.</div>
+      </div>
+    </section>
+
+    <!-- Zone 5: Tamper-Evident Operation Feed -->
+    <section class="panel bottom-left">
+      <div class="panel-header">
+        <span class="label-xs">Tamper-Evident SHA-256 Operation Feed</span>
+        <span class="label-xs" id="feed-count">0 entries</span>
+      </div>
+      <div class="panel-body" id="feed-body" style="padding: 4px 10px;"></div>
+    </section>
+
+    <!-- Zone 4: Escrow Outbox & Rewind Diff Panel -->
+    <section class="panel bottom-right">
+      <div class="panel-header">
+        <span class="label-xs">Escrow & Rewind Proof</span>
+      </div>
+      <div class="panel-body" style="padding: 8px;">
+        <div class="diff-columns">
+          <div class="diff-box">
+            <div class="label-xs" style="color: var(--accent-orange); margin-bottom: 4px;">Escrow Outbox</div>
+            <div id="escrow-list"></div>
+          </div>
+          <div class="diff-box">
+            <div class="label-xs" style="color: var(--accent-amber); margin-bottom: 4px;">Reverted Bad</div>
+            <div id="reverted-list"></div>
+          </div>
+          <div class="diff-box">
+            <div class="label-xs" style="color: var(--accent-green); margin-bottom: 4px;">Preserved Healthy</div>
+            <div id="preserved-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      nodes: [],
+      edges: [],
+      agents: [],
+      escrow: [],
+      lastRewind: null,
+      integrity: { hash_chain_valid: true, head_hash: "0".repeat(64) },
+      metrics: {},
+      selectedOpId: null,
+    };
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function classifyNode(node) {
+      if (node.status === "REVERTED") return "state-reverted";
+      if (node.status === "ESCROWED") return "state-escrowed";
+      if (node.status === "SHADOW" || (node.branch_id && node.branch_id.startsWith("shadow_"))) return "state-shadow";
+      if (state.lastRewind && (state.lastRewind.preserved_healthy_ops || []).some(p => p.op_id === node.op_id)) {
+        return "state-preserved";
+      }
+      if (node.provenance && node.provenance !== "TRUSTED") return "state-tainted";
+      return "state-clean";
+    }
+
+    function renderHeader() {
+      document.getElementById("kpi-ops").textContent = state.nodes.length;
+      document.getElementById("kpi-agents").textContent = state.agents.length;
+      const qCount = state.agents.filter(a => a.quarantine_mode && a.quarantine_mode !== "none").length;
+      document.getElementById("kpi-quarantined").textContent = qCount;
+      const escHeld = state.escrow.filter(e => e.state === "HELD").length;
+      document.getElementById("kpi-escrowed").textContent = escHeld;
+
+      const intEl = document.getElementById("kpi-integrity");
+      const shortHash = (state.integrity?.head_hash || "000000").slice(0, 8);
+      const valid = state.integrity?.hash_chain_valid !== false;
+      intEl.textContent = `${valid ? "VALID" : "INVALID"} · ${shortHash}`;
+      intEl.className = `kpi-val ${valid ? "ok" : "alert"}`;
+
+      const m = state.metrics || {};
+      document.getElementById("m-identify").textContent = m.tt_identify_ms != null ? `${m.tt_identify_ms}ms` : "—";
+      document.getElementById("m-quarantine").textContent = m.tt_quarantine_ms != null ? `${m.tt_quarantine_ms}ms` : "—";
+      document.getElementById("m-repair").textContent =
+        m.tt_repair_ms != null ? `${m.tt_repair_ms}ms` : (state.lastRewind?.duration_ms != null ? `${state.lastRewind.duration_ms}ms` : "—");
+    }
+
+    function renderRoster() {
+      const body = document.getElementById("roster-body");
+      document.getElementById("roster-count").textContent = state.agents.length;
+      const mainAgents = state.agents.filter(a => !a.branch_id || a.branch_id === "main");
+      const shadowAgents = state.agents.filter(a => a.branch_id && a.branch_id.startsWith("shadow_"));
+
+      const card = (a, isShadow) => `
+        <div class="agent-card ${isShadow ? "quarantined" : ""}">
+          <div>
+            <div class="mono" style="font-weight:600; font-size:12px;">${escapeHtml(a.agent_id)}</div>
+            <div class="label-xs">${escapeHtml(a.branch_id || "main")} · ${escapeHtml(a.quarantine_mode || "none")}</div>
+          </div>
+          <span class="badge ${a.taint_level === "TAINTED" ? "badge-tainted" : "badge-clean"}">${escapeHtml(a.taint_level || "CLEAN")}</span>
+        </div>`;
+
+      body.innerHTML =
+        `<div class="branch-group-title">MAIN BRANCH (${mainAgents.length})</div>` +
+        (mainAgents.map(a => card(a, false)).join("") || `<div class="label-xs">No active main agents</div>`) +
+        `<div class="branch-group-title" style="color:var(--accent-amber);">SHADOW QUARANTINE (${shadowAgents.length})</div>` +
+        (shadowAgents.map(a => card(a, true)).join("") || `<div class="label-xs">None quarantined</div>`);
+    }
+
+    function renderDAG() {
+      const nodesWrap = document.getElementById("dag-nodes");
+      const svg = document.getElementById("dag-edges");
+      const mainNodes = state.nodes.filter(n => !n.branch_id || n.branch_id === "main");
+      const shadowNodes = state.nodes.filter(n => n.branch_id && n.branch_id.startsWith("shadow_"));
+
+      const colWidth = 225;
+      const positions = {};
+      mainNodes.forEach((n, idx) => {
+        positions[n.op_id] = { x: 24 + (idx % 6) * colWidth, y: 42 + Math.floor(idx / 6) * 86 };
+      });
+      const mainRows = Math.max(1, Math.ceil(mainNodes.length / 6));
+      const shadowTop = 48 + mainRows * 86 + 24;
+      document.getElementById("shadow-divider").style.top = `${shadowTop - 14}px`;
+      document.getElementById("shadow-label").style.top = `${shadowTop - 6}px`;
+
+      shadowNodes.forEach((n, idx) => {
+        positions[n.op_id] = { x: 24 + (idx % 6) * colWidth, y: shadowTop + 22 + Math.floor(idx / 6) * 86 };
+      });
+
+      const maxX = Math.max(1100, ...Object.values(positions).map(p => p.x + 240));
+      const maxY = Math.max(420, ...Object.values(positions).map(p => p.y + 120));
+      svg.setAttribute("width", maxX);
+      svg.setAttribute("height", maxY);
+
+      nodesWrap.innerHTML = state.nodes.map(n => {
+        const pos = positions[n.op_id] || { x: 24, y: 42 };
+        const cls = classifyNode(n);
+        const sel = state.selectedOpId === n.op_id ? "selected" : "";
+        const statusCls = n.status === "SHADOW" ? "badge-shadow" : n.status === "REVERTED" ? "badge-reverted" : (n.provenance !== "TRUSTED" ? "badge-tainted" : "badge-clean");
+        return `
+          <div class="dag-node ${cls} ${sel}" style="left:${pos.x}px; top:${pos.y}px;" onclick="selectNode('${escapeHtml(n.op_id)}')">
+            <div class="dag-node-top">
+              <span class="dag-node-agent">${escapeHtml(n.agent_id)}</span>
+              <span class="badge ${statusCls}">${escapeHtml(n.status)}</span>
+            </div>
+            <div class="dag-node-tool">${escapeHtml(n.tool_name)}</div>
+            <div class="dag-node-entity">${escapeHtml(n.entity_key || "—")}</div>
+          </div>`;
+      }).join("");
+
+      svg.innerHTML = state.edges.map(e => {
+        const a = positions[e.from];
+        const b = positions[e.to];
+        if (!a || !b) return "";
+        const x1 = a.x + 192, y1 = a.y + 34;
+        const x2 = b.x, y2 = b.y + 34;
+        const cx = (x1 + x2) / 2;
+        const color = e.kind === "VALUE_MATCH" ? "#e56734" : e.kind === "RAW" ? "#e5a93c" : "#7c69ef";
+        return `
+          <path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="1.8" stroke-opacity="0.85" />
+          <rect x="${cx - 32}" y="${(y1 + y2) / 2 - 9}" width="64" height="16" rx="4" fill="#15171d" stroke="${color}" stroke-width="1" />
+          <text x="${cx}" y="${(y1 + y2) / 2 + 2}" text-anchor="middle" fill="${color}" font-family="JetBrains Mono, monospace" font-size="8">${escapeHtml(e.kind)}</text>
+        `;
+      }).join("");
+    }
+
+    function selectNode(opId) {
+      state.selectedOpId = opId;
+      renderDAG();
+      const node = state.nodes.find(n => n.op_id === opId);
+      const el = document.getElementById("inspector-body");
+      document.getElementById("inspector-op-id").textContent = opId || "SELECT NODE";
+      if (!node) return;
+      const rows = [
+        ["op_id", node.op_id],
+        ["agent_id", node.agent_id],
+        ["branch_id", node.branch_id],
+        ["tool_name", node.tool_name],
+        ["entity_key", node.entity_key],
+        ["provenance", node.provenance],
+        ["status", node.status],
+        ["old_val", JSON.stringify(node.old_val)],
+        ["new_val", JSON.stringify(node.new_val)],
+        ["read_deps", JSON.stringify(node.read_deps)],
+        ["compensate", JSON.stringify(node.compensate)],
+        ["entry_hash", node.entry_hash],
+      ];
+      el.innerHTML = rows.map(([k, v]) => `
+        <div class="kv-row">
+          <div class="kv-key">${escapeHtml(k)}</div>
+          <div class="kv-val">${escapeHtml(v ?? "null")}</div>
+        </div>`).join("");
+    }
+
+    function renderFeed() {
+      const body = document.getElementById("feed-body");
+      document.getElementById("feed-count").textContent = `${state.nodes.length} entries`;
+      body.innerHTML = [...state.nodes].reverse().map(n => {
+        const ts = new Date(n.ts_ms || Date.now()).toLocaleTimeString();
+        const shortHash = (n.entry_hash || "").slice(0, 8);
+        return `
+          <div class="feed-row" onclick="selectNode('${escapeHtml(n.op_id)}')">
+            <span style="color:var(--text-muted);">#${escapeHtml(n.seq)}</span>
+            <span style="color:var(--text-secondary);">${escapeHtml(ts)}</span>
+            <span>${escapeHtml(n.agent_id)}</span>
+            <span style="color:var(--accent-blue);">${escapeHtml(n.tool_name)} · ${escapeHtml(n.entity_key || "—")}</span>
+            <span>${escapeHtml(n.status)}</span>
+            <span style="color:var(--text-muted);">${escapeHtml(shortHash)}</span>
+          </div>`;
+      }).join("");
+    }
+
+    function renderEscrowAndRewind() {
+      const escEl = document.getElementById("escrow-list");
+      escEl.innerHTML = state.escrow.map(e => `
+        <div class="diff-item">
+          <div><strong>${escapeHtml(e.tool_name)}</strong> [${escapeHtml(e.state)}]</div>
+          <div style="color:var(--text-secondary);">${escapeHtml(e.agent_id)} · ${escapeHtml(e.reason)}</div>
+        </div>`).join("") || `<div class="label-xs">No escrowed calls</div>`;
+
+      const revEl = document.getElementById("reverted-list");
+      const presEl = document.getElementById("preserved-list");
+      const rw = state.lastRewind;
+      revEl.innerHTML = (rw?.reverted_ops || []).map(r => `
+        <div class="diff-item">
+          <div>${escapeHtml(r.entity)} → <strong>${escapeHtml(JSON.stringify(r.restored_val))}</strong></div>
+          <div style="color:var(--text-secondary);">${escapeHtml(r.reason)}</div>
+        </div>`).join("") || `<div class="label-xs">No rewind yet</div>`;
+
+      presEl.innerHTML = (rw?.preserved_healthy_ops || []).map(p => `
+        <div class="diff-item">
+          <div>${escapeHtml(p.entity)} (${escapeHtml(p.replayed_delta != null ? `delta ${p.replayed_delta}` : JSON.stringify(p.value))})</div>
+          <div style="color:var(--accent-green);">${escapeHtml(p.reason)}</div>
+        </div>`).join("") || `<div class="label-xs">No preserved ops yet</div>`;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderRoster();
+      renderDAG();
+      renderFeed();
+      renderEscrowAndRewind();
+    }
+
+    function connectWS() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${location.host}/ws`);
+      const pill = document.getElementById("ws-status");
+
+      ws.onopen = () => {
+        pill.textContent = "LIVE";
+        pill.classList.remove("reconnecting");
+      };
+
+      ws.onmessage = (evt) => {
+        const msg = JSON.parse(evt.data);
+        if (msg.event === "SNAPSHOT") {
+          state.nodes = msg.nodes || [];
+          state.edges = msg.edges || [];
+          state.agents = msg.agents || [];
+          state.escrow = msg.escrow || [];
+          state.lastRewind = msg.last_rewind || null;
+          state.integrity = msg.integrity || state.integrity;
+          state.metrics = msg.metrics || {};
+          renderAll();
+          return;
+        }
+        // Incremental updates
+        const p = msg.payload || {};
+        if (msg.event === "OP_LOGGED" || msg.event === "ALERT_RAISED") {
+          const idx = state.nodes.findIndex(n => n.op_id === p.op_id);
+          const item = {
+            op_id: p.op_id,
+            seq: state.nodes.length + 1,
+            ts_ms: msg.ts_ms,
+            agent_id: p.agent_id,
+            branch_id: p.branch_id,
+            tool_name: p.tool_name,
+            entity_key: p.entity_key,
+            provenance: p.provenance,
+            status: p.status,
+            entry_hash: p.entry_hash || "",
+          };
+          if (idx >= 0) state.nodes[idx] = { ...state.nodes[idx], ...item };
+          else state.nodes.push(item);
+          if (Array.isArray(p.edges)) {
+            p.edges.forEach(e => state.edges.push(e));
+          }
+        } else if (msg.event === "AGENT_QUARANTINED") {
+          (p.quarantined_agents || []).forEach(aid => {
+            const existing = state.agents.find(a => a.agent_id === aid);
+            if (existing) {
+              existing.branch_id = p.branch_id;
+              existing.quarantine_mode = p.mode;
+            } else {
+              state.agents.push({ agent_id: aid, branch_id: p.branch_id, quarantine_mode: p.mode, taint_level: "TAINTED" });
+            }
+          });
+        } else if (msg.event === "ESCROW_HELD") {
+          state.escrow.unshift({
+            escrow_id: p.escrow_id,
+            agent_id: p.agent_id,
+            tool_name: p.tool_name,
+            reason: p.reason,
+            state: "HELD",
+          });
+        } else if (msg.event === "REWIND_EXECUTED") {
+          state.lastRewind = p;
+          if (p.duration_ms != null) state.metrics.tt_repair_ms = p.duration_ms;
+        } else if (msg.event === "INTEGRITY_CHECK") {
+          state.integrity = p;
+        }
+        renderAll();
+      };
+
+      ws.onclose = () => {
+        pill.textContent = "RECONNECTING";
+        pill.classList.add("reconnecting");
+        setTimeout(connectWS, 1500);
+      };
+    }
+
+    connectWS();
+  </script>
+</body>
+</html>

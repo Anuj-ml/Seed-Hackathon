@@ -48,8 +48,9 @@ class SelectiveSplicer:
             ).fetchall():
                 ver_by_op[r["op_id"]] = r["version"]
 
-        # Map source_op_id -> untrusted literals
+        # Map source_op_id -> untrusted literals and $ref handles
         untrusted_lits_by_op: dict[str, set[str]] = {}
+        ref_by_op: dict[str, str] = {}
         with self.store._lock:
             for r in self.store.conn.execute(
                 "SELECT source_op_id, literal_norm FROM literal_index WHERE provenance = 'UNTRUSTED'"
@@ -57,6 +58,10 @@ class SelectiveSplicer:
                 untrusted_lits_by_op.setdefault(r["source_op_id"], set()).add(
                     r["literal_norm"]
                 )
+            for r in self.store.conn.execute(
+                "SELECT source_op_id, ref_handle FROM handle_vault"
+            ).fetchall():
+                ref_by_op[r["source_op_id"]] = r["ref_handle"]
 
         slice_ids: set[str] = {root_op_id}
         edges: list[dict[str, str]] = []
@@ -69,6 +74,7 @@ class SelectiveSplicer:
             u_state_ref = (
                 f"{u['entity_key']}@v{u_ver}" if u["entity_key"] and u_ver else None
             )
+            u_handle_ref = ref_by_op.get(u_id)
             u_lits = untrusted_lits_by_op.get(u_id, set())
             if u["new_val_json"] and u["provenance"] != "TRUSTED":
                 u_lits = u_lits | set(extract_literals(json.loads(u["new_val_json"])))
@@ -85,8 +91,10 @@ class SelectiveSplicer:
                 # 1. Delegation edge
                 if v["parent_call_id"] == u_id:
                     edge_kind = "DELEGATION"
-                # 2. RAW edge
-                elif u_state_ref and u_state_ref in v_deps:
+                # 2. RAW edge (state_kv version or $ref handle)
+                elif (u_state_ref and u_state_ref in v_deps) or (
+                    u_handle_ref and u_handle_ref in v_deps
+                ):
                     edge_kind = "RAW"
                 # 3. Value-match edge
                 elif u_lits and v["provenance"] != "TRUSTED":

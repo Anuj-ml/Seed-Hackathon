@@ -112,17 +112,38 @@ class ControlPlaneTools:
                 "unaffected_healthy_agents": [a["agent_id"] for a in store.list_agents()],
             }
 
-        # Find earliest tainted write/read for root
-        tainted_ops = [o for o in ops if o["provenance"] != "TRUSTED"]
-        root_op = tainted_ops[0] if tainted_ops else seed_op
+        # Walk backward from seed_op within its own causal lineage (never jump to unrelated incidents)
+        op_by_id = {o["op_id"]: o for o in ops}
+        root_op = seed_op
+        visited = {root_op["op_id"]}
+        while root_op.get("parent_call_id"):
+            parent = op_by_id.get(root_op["parent_call_id"])
+            if not parent or parent["op_id"] in visited or parent["provenance"] == "TRUSTED":
+                break
+            visited.add(parent["op_id"])
+            root_op = parent
 
-        slice_ids, slice_edges = self.gateway.splicer._build_forward_slice(root_op["op_id"])
+        # If seed_op is a write by an agent with an earlier READ_UNTRUSTED in the same incident, start there
+        if root_op["tool_class"] != "READ_UNTRUSTED":
+            prior_untrusted = [
+                o
+                for o in ops
+                if o["seq"] < root_op["seq"]
+                and o["agent_id"] == root_op["agent_id"]
+                and o["tool_class"] == "READ_UNTRUSTED"
+            ]
+            if prior_untrusted:
+                root_op = prior_untrusted[-1]
+
+        slice_ids, slice_edges = self.gateway.splicer._build_forward_slice(
+            root_op["op_id"], include_non_committed=True
+        )
         chain: list[dict[str, Any]] = []
         edge_lookup = {e["to"]: e["kind"] for e in slice_edges}
         affected_agents: list[str] = []
 
         for o in ops:
-            if o["op_id"] in slice_ids or o["provenance"] != "TRUSTED":
+            if o["op_id"] in slice_ids and o["op_type"] != "REWIND":
                 edge_label = edge_lookup.get(o["op_id"])
                 if not edge_label:
                     edge_label = (

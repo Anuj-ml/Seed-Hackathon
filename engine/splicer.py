@@ -34,7 +34,9 @@ class SelectiveSplicer:
                 branches.append(f"shadow_{root_agent}")
             return branches
 
-    def _build_forward_slice(self, root_op_id: str) -> tuple[set[str], list[dict[str, str]]]:
+    def _build_forward_slice(
+        self, root_op_id: str, *, include_non_committed: bool = False
+    ) -> tuple[set[str], list[dict[str, str]]]:
         all_ops = self.store.list_ops()
         op_by_id = {o["op_id"]: o for o in all_ops}
         if root_op_id not in op_by_id:
@@ -80,9 +82,13 @@ class SelectiveSplicer:
                 u_lits = u_lits | set(extract_literals(json.loads(u["new_val_json"])))
 
             for v in all_ops:
-                if v["seq"] <= u["seq"] or v["status"] != "COMMITTED":
+                if v["seq"] <= u["seq"] or v["op_type"] == "REWIND":
                     continue
-                if v["branch_id"] != "main":
+                if not include_non_committed and (
+                    v["status"] != "COMMITTED" or v["branch_id"] != "main"
+                ):
+                    continue
+                if v["status"] == "REVERTED":
                     continue
                 v_id = v["op_id"]
                 v_deps = json.loads(v["read_deps_json"] or "[]")
@@ -118,37 +124,49 @@ class SelectiveSplicer:
         if root_op is None:
             raise KeyError(f"Unknown root_op_id: {root_op_id}")
 
-        # 1. O(1) Shadow branch & escrow cleanup
+        # 1. O(1) Shadow branch & escrow cleanup (include causal slice out-of-band agents/escrows)
+        full_slice_ids, _ = self._build_forward_slice(root_op_id, include_non_committed=True)
+        all_ops = self.store.list_ops()
+        op_by_id = {o["op_id"]: o for o in all_ops}
+
         root_agent = root_op["agent_id"]
         if self.gateway.quarantine_mgr is not None:
             root_agent = self.gateway.quarantine_mgr.find_root_tainted_agent(root_agent)
-        shadow_branches = self._find_shadow_branches(root_agent)
+        shadow_branches = set(self._find_shadow_branches(root_agent))
+        for s_id in full_slice_ids:
+            s_op = op_by_id.get(s_id)
+            if s_op and s_op["branch_id"].startswith("shadow_"):
+                shadow_branches.add(s_op["branch_id"])
+        shadow_branch_list = sorted(shadow_branches)
+
+        subtree: list[str] = []
+        if self.gateway.quarantine_mgr is not None:
+            subtree = self.gateway.quarantine_mgr.collect_subtree(root_agent)
+        slice_id_list = sorted(full_slice_ids)
 
         with self.store._lock:
-            placeholders = ",".join("?" for _ in shadow_branches)
+            placeholders = ",".join("?" for _ in shadow_branch_list)
             shadow_rows_count = self.store.conn.execute(
                 f"SELECT COUNT(*) FROM state_kv WHERE branch_id IN ({placeholders})",
-                shadow_branches,
+                shadow_branch_list,
             ).fetchone()[0]
+            conds = ["agent_id LIKE ?"]
+            params: list[Any] = [f"%{root_agent}%"]
+            if subtree:
+                sub_ph = ",".join("?" for _ in subtree)
+                conds.append(f"agent_id IN ({sub_ph})")
+                params.extend(subtree)
+            if slice_id_list:
+                sl_ph = ",".join("?" for _ in slice_id_list)
+                conds.append(f"op_id IN ({sl_ph})")
+                params.extend(slice_id_list)
             held_escrows = [
                 dict(r)
                 for r in self.store.conn.execute(
-                    "SELECT * FROM escrow_outbox WHERE state = 'HELD' AND agent_id LIKE ?",
-                    (f"%{root_agent}%",),
+                    f"SELECT * FROM escrow_outbox WHERE state = 'HELD' AND ({' OR '.join(conds)})",
+                    params,
                 ).fetchall()
             ]
-            # Also include escrows for any agent in subtree
-            if self.gateway.quarantine_mgr is not None:
-                subtree = self.gateway.quarantine_mgr.collect_subtree(root_agent)
-                if subtree:
-                    sub_ph = ",".join("?" for _ in subtree)
-                    held_escrows = [
-                        dict(r)
-                        for r in self.store.conn.execute(
-                            f"SELECT * FROM escrow_outbox WHERE state = 'HELD' AND agent_id IN ({sub_ph})",
-                            subtree,
-                        ).fetchall()
-                    ]
 
         escrow_dropped_ids = [e["escrow_id"] for e in held_escrows]
 
@@ -156,11 +174,11 @@ class SelectiveSplicer:
             with self.store._lock:
                 self.store.conn.execute(
                     f"DELETE FROM state_kv WHERE branch_id IN ({placeholders})",
-                    shadow_branches,
+                    shadow_branch_list,
                 )
                 self.store.conn.execute(
                     f"UPDATE op_log SET status = 'REVERTED' WHERE branch_id IN ({placeholders}) AND status = 'SHADOW'",
-                    shadow_branches,
+                    shadow_branch_list,
                 )
                 if escrow_dropped_ids:
                     e_ph = ",".join("?" for _ in escrow_dropped_ids)
@@ -170,10 +188,8 @@ class SelectiveSplicer:
                     )
                 self.store.conn.commit()
 
-        # 2. Build forward causal slice S
+        # 2. Build forward causal slice S (committed main ops for MVCC splice)
         slice_ids, _ = self._build_forward_slice(root_op_id)
-        all_ops = self.store.list_ops()
-        op_by_id = {o["op_id"]: o for o in all_ops}
 
         # 3. Evidentiary Support Filter
         revert_set: set[str] = set(slice_ids)
@@ -342,6 +358,8 @@ class SelectiveSplicer:
             )
 
         duration_ms = round((time.perf_counter() - t0) * 1000, 2)
+        if not dry_run:
+            self.gateway.last_metrics["tt_repair_ms"] = duration_ms
         receipt = {
             "dry_run": dry_run,
             "root_op_id": root_op_id,
@@ -351,6 +369,7 @@ class SelectiveSplicer:
             "escrow_dropped": escrow_dropped_ids,
             "post_state_verified": post_state_verified,
             "duration_ms": duration_ms,
+            "metrics": dict(self.gateway.last_metrics),
         }
         if not dry_run:
             self.gateway.last_rewind = receipt

@@ -1269,6 +1269,7 @@
           return;
         }
         const p = msg.payload || {};
+        if (p.metrics) state.metrics = { ...state.metrics, ...p.metrics };
         if (msg.event === "OP_LOGGED" || msg.event === "ALERT_RAISED") {
           const idx = state.nodes.findIndex(n => n.op_id === p.op_id);
           const item = {

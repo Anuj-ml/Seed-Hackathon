@@ -123,6 +123,10 @@ def create_app(
         else:
             adapter = MockUpstreamAdapter()
 
+    if isinstance(adapter, MockUpstreamAdapter):
+        for entity_key, head in store.get_all_main_heads().items():
+            adapter.seed_field(entity_key, head["value"])
+
     ws_manager = ConnectionManager()
     gateway = KillbillGateway(
         store=store,

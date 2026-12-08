@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+import time
 from pathlib import Path
 from typing import Any, Callable, Awaitable
 
@@ -103,8 +104,11 @@ class KillbillGateway:
 
     async def emit(self, event: str, payload: dict[str, Any]) -> None:
         if self.broadcaster is not None:
+            out = dict(payload)
+            if self.last_metrics and "metrics" not in out:
+                out["metrics"] = dict(self.last_metrics)
             await self.broadcaster(
-                {"event": event, "ts_ms": now_ms(), "payload": payload}
+                {"event": event, "ts_ms": now_ms(), "payload": out}
             )
 
     async def list_tools(self, auth: AuthContext | None = None) -> list[dict[str, Any]]:
@@ -351,6 +355,7 @@ class KillbillGateway:
             )
             edges.extend(value_edges)
 
+        t_write_start = time.perf_counter()
         if self.monitor is not None:
             verdict = await self.monitor.evaluate_write(
                 op_id=op_id,
@@ -367,6 +372,10 @@ class KillbillGateway:
                 root_task_id=root_task_id,
             )
             monitor_flags = verdict.get("flags", [])
+            if monitor_flags:
+                self.last_metrics["tt_identify_ms"] = round(
+                    (time.perf_counter() - t_write_start) * 1000, 2
+                )
             if verdict.get("verdict") == "QUARANTINE" and self.quarantine_mgr is not None:
                 auto_q = self.manifest.get("gateway", {}).get("auto_quarantine_on_flag", True)
                 if auto_q and agent_row["quarantine_mode"] == "none":
@@ -378,6 +387,9 @@ class KillbillGateway:
                         mode=q_mode,
                         cascade=True,
                         reason=",".join(monitor_flags),
+                    )
+                    self.last_metrics["tt_quarantine_ms"] = round(
+                        (time.perf_counter() - t_write_start) * 1000, 2
                     )
                     branch_id = q_res["branch_id"]
                     agent_row = self.store.get_agent(agent_id) or agent_row

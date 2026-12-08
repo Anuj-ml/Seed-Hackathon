@@ -3,32 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KILLBILL // MCP Microvisor</title>
+  <title>KILLBILL // Precision Microvisor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-void: #0b0c10;
-      --bg-canvas: #0f1116;
-      --bg-rail: #14161d;
-      --bg-card: #1a1d26;
-      --bg-card-hover: #202430;
-      --bg-inset: #0c0e13;
-      --hw-stone: #e5e5df;
-      --hw-stone-ink: #111318;
-      --hw-terra: #cf5e2e;
-      --hw-terra-glow: rgba(207, 94, 46, 0.22);
-      --border-1: rgba(255, 255, 255, 0.08);
-      --border-2: rgba(255, 255, 255, 0.15);
-      --text-1: #f2f2ee;
-      --text-2: #9499a6;
-      --text-3: #5d6370;
-      --green: #3ecf8e;
-      --amber: #e5a93c;
-      --orange: #e56734;
-      --blue: #4c8dff;
-      --violet: #8b7bff;
+      --canvas: #F5F4F0;
+      --card-stone: #E6E6E2;
+      --card-white: #FFFFFF;
+      --ink: #141414;
+      --ink-muted: #5C5C57;
+      --ink-faint: #8C8C85;
+      --border: rgba(20, 20, 20, 0.13);
+      --border-strong: rgba(20, 20, 20, 0.28);
+      --sage: #6E7D63;
+      --forest: #2B5B44;
+      --rust: #C85A24;
+      --coral: #E2554B;
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: "JetBrains Mono", Consolas, monospace;
     }
@@ -36,163 +28,194 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: var(--bg-void);
-      color: var(--text-1);
+      background: var(--canvas);
+      color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 12.5px;
+      font-size: 13px;
       height: 100vh;
       width: 100vw;
       overflow: hidden;
-      display: grid;
-      grid-template-columns: 256px 1fr 340px;
-      grid-template-rows: 58px 1fr;
+      display: flex;
+      flex-direction: column;
     }
 
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    .micro-label {
+    .micro {
       font-family: var(--font-mono);
       font-size: 9.5px;
       font-weight: 600;
       letter-spacing: 0.09em;
       text-transform: uppercase;
-      color: var(--text-2);
+      color: var(--ink-muted);
     }
 
-    /* ───────────────── TOP BAR (SPAN ALL) ───────────────── */
+    /* ───────────────── TOP INSTRUMENT HEADER ───────────────── */
     header.topbar {
-      grid-column: 1 / -1;
-      grid-row: 1;
-      background: var(--bg-rail);
-      border-bottom: 1px solid var(--border-1);
-      display: flex;
+      background: var(--card-white);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 8px 18px;
+      display: grid;
+      grid-template-columns: auto auto 1fr auto;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      gap: 16px;
+      gap: 20px;
+      flex-shrink: 0;
     }
 
-    .topbar-left {
+    .brand-block {
       display: flex;
       align-items: center;
-      gap: 14px;
-      min-width: 240px;
+      gap: 10px;
     }
-
-    .brand {
+    .brand-mark {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.12em;
+      color: var(--ink);
       display: flex;
       align-items: center;
       gap: 8px;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.16em;
     }
-    .brand-led {
-      width: 8px;
-      height: 8px;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: var(--hw-terra);
-      box-shadow: 0 0 10px var(--hw-terra);
+      background: var(--rust);
     }
 
-    .breadcrumb {
+    /* 3-Screen Navigation Pills */
+    nav.screen-tabs {
       display: flex;
       align-items: center;
-      gap: 6px;
-      color: var(--text-2);
-      font-size: 12px;
+      gap: 4px;
+      background: var(--card-stone);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
     }
-    .breadcrumb strong { color: var(--text-1); font-weight: 500; }
+    .screen-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .screen-tab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
 
-    /* Precision Tick-Ruler Timeline (from 78b2d32d + c85375ff) */
-    .ruler-bar {
-      flex: 1;
-      max-width: 520px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-1);
-      border-radius: 10px;
-      padding: 5px 12px 6px;
+    /* Horizontal Tick-Ruler Incident Timeline (from 78b2d32d) */
+    .ruler-timeline {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 14px 7px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
+      min-width: 340px;
+      max-width: 560px;
+      justify-self: center;
+      width: 100%;
     }
-    .ruler-scale {
-      height: 10px;
+    .ruler-ticks {
+      height: 11px;
       background-image:
-        repeating-linear-gradient(to right, rgba(255,255,255,0.45) 0 1px, transparent 1px 24px),
-        repeating-linear-gradient(to right, rgba(255,255,255,0.16) 0 1px, transparent 1px 6px);
-      background-size: 100% 10px, 100% 6px;
+        repeating-linear-gradient(to right, rgba(20,20,20,0.65) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(to right, rgba(20,20,20,0.22) 0 1px, transparent 1px 7px);
+      background-size: 100% 11px, 100% 6px;
       background-position: bottom left;
       background-repeat: no-repeat;
-      border-bottom: 1px solid var(--border-2);
+      border-bottom: 1px solid var(--border-strong);
       position: relative;
     }
-    .ruler-segments {
+    .ruler-cap {
+      position: absolute;
+      right: 0;
+      top: -3px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      background: var(--card-white);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 0 5px;
+      color: var(--coral);
+    }
+    .capsule-track {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
       align-items: center;
     }
-    .seg-pill {
+    .capsule {
+      height: 20px;
+      border-radius: 999px;
+      padding: 0 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 2px 8px;
-      border-radius: 999px;
       font-family: var(--font-mono);
-      font-size: 10px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--border-1);
+      font-size: 9.5px;
+      font-weight: 600;
     }
-    .seg-pill.id-seg { border-color: rgba(229, 169, 60, 0.4); }
-    .seg-pill.q-seg { border-color: rgba(207, 94, 46, 0.5); }
-    .seg-pill.rep-seg { border-color: rgba(62, 207, 142, 0.45); }
-    .seg-pill strong { color: var(--text-1); font-weight: 600; }
+    .cap-black { background: var(--ink); color: #FFFFFF; }
+    .cap-coral { background: var(--coral); color: #FFFFFF; }
+    .cap-white { background: var(--card-white); color: var(--ink); border: 1px solid var(--border-strong); }
 
     .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-
-    .stat-chip {
-      background: var(--bg-card);
-      border: 1px solid var(--border-1);
-      border-radius: 8px;
-      padding: 4px 10px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-    }
-
-    .ws-badge {
+    .ws-pill {
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
+      background: var(--ink);
+      color: #FFFFFF;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(62, 207, 142, 0.12);
-      color: var(--green);
-      border: 1px solid rgba(62, 207, 142, 0.32);
     }
-    .ws-badge.offline {
-      background: rgba(207, 94, 46, 0.16);
-      color: var(--orange);
-      border-color: rgba(207, 94, 46, 0.4);
+    .ws-pill.offline { background: var(--coral); }
+    .ws-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7CE39B;
     }
+    .ws-pill.offline .ws-dot { background: #FFFFFF; }
 
-    /* ───────────────── LEFT HARDWARE RAIL ───────────────── */
-    aside.left-rail {
-      grid-column: 1;
-      grid-row: 2;
-      background: var(--bg-rail);
-      border-right: 1px solid var(--border-1);
+    /* ───────────────── SCREEN CONTAINERS ───────────────── */
+    .screen {
+      flex: 1;
+      display: none;
+      overflow: hidden;
+    }
+    .screen.active { display: flex; }
+
+    /* ───────────────── SCREEN 1: CAUSAL DAG ───────────────── */
+    #screen-dag {
+      display: none;
+      grid-template-columns: 272px 1fr 344px;
+      height: 100%;
+    }
+    #screen-dag.active { display: grid; }
+
+    .left-rail {
+      background: var(--card-white);
+      border-right: 1px solid var(--border);
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -200,138 +223,135 @@
       overflow-y: auto;
     }
 
-    /* Nothing/Braun Hardware Cards (from 8cfdad79 + d26d128a) */
-    .hw-card-stone {
-      background: var(--hw-stone);
-      color: var(--hw-stone-ink);
-      border-radius: 12px;
-      padding: 12px 13px;
+    /* Hardware Telemetry Cards (from 8cfdad79 + c85375ff) */
+    .hw-card {
+      background: var(--card-stone);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .hw-card-stone .micro-label { color: #52544f; }
-    .hw-big-row {
+    .hw-card.rust {
+      background: var(--rust);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+    .hw-card.rust .micro { color: rgba(255,255,255,0.78); }
+
+    .hw-row {
       display: flex;
-      align-items: baseline;
       justify-content: space-between;
+      align-items: baseline;
       gap: 8px;
     }
-    .hw-big-num {
-      font-family: var(--font-mono);
-      font-size: 26px;
+    .hw-num {
+      font-size: 30px;
       font-weight: 700;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.04em;
       line-height: 1;
     }
-    .seg-meter {
+
+    /* Dot-matrix canvas for stopwatch / counters (from c85375ff) */
+    .dot-matrix-box {
+      background: #ECECE7;
+      background-image: radial-gradient(rgba(20,20,20,0.14) 1px, transparent 1px);
+      background-size: 5px 5px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    canvas.dot-digits { display: block; }
+
+    /* Vertical Segmented Tick Bars (from 8cfdad79) */
+    .seg-bars {
       display: grid;
       grid-template-columns: repeat(16, 1fr);
       gap: 3px;
       height: 22px;
-      align-items: stretch;
     }
-    .seg-bar {
-      background: rgba(17, 19, 24, 0.18);
+    .seg-tick {
+      background: rgba(20, 20, 20, 0.16);
       border-radius: 2px;
     }
-    .seg-bar.on { background: #111318; }
-    .seg-bar.alert { background: var(--hw-terra); }
+    .seg-tick.on { background: var(--ink); }
+    .seg-tick.rust { background: var(--rust); }
+    .seg-tick.coral { background: var(--coral); }
 
-    .hw-card-terra {
-      background: var(--hw-terra);
-      color: #111318;
-      border-radius: 12px;
-      padding: 11px 13px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .hw-card-terra .micro-label { color: rgba(17, 19, 24, 0.72); }
-    .hw-sub-metric {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .hw-sub-metric .val {
-      font-family: var(--font-mono);
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.05;
-    }
-
-    .roster-section {
-      background: var(--bg-inset);
-      border: 1px solid var(--border-1);
+    .roster-box {
+      background: var(--canvas);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
       flex: 1;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      min-height: 180px;
-      overflow-y: auto;
+      gap: 6px;
     }
-    .roster-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-1);
-      border-radius: 8px;
+    .agent-pill-row {
+      background: var(--card-white);
+      border: 1px solid var(--border);
+      border-radius: 9px;
       padding: 7px 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
     }
-    .roster-item.shadow {
-      border-color: rgba(229, 169, 60, 0.45);
-      background: rgba(229, 169, 60, 0.08);
+    .agent-pill-row.shadow {
+      border-color: var(--coral);
+      background: rgba(226, 85, 75, 0.08);
     }
 
-    /* ───────────────── CENTER DAG CANVAS (from 797675fd + 2eead10d) ───────────────── */
-    section.dag-stage {
-      grid-column: 2;
-      grid-row: 2;
+    /* Center DAG Dot-Matrix Canvas (from 6834b969 + d6d83104) */
+    .dag-stage {
       position: relative;
-      background-color: var(--bg-canvas);
-      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-color: var(--canvas);
+      background-image: radial-gradient(rgba(20, 20, 20, 0.16) 1px, transparent 1px);
+      background-size: 18px 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
-
     .dag-viewport {
       flex: 1;
-      position: relative;
       overflow: auto;
+      position: relative;
     }
-
     .dag-world {
       position: relative;
-      min-width: 1100px;
-      min-height: 620px;
+      min-width: 1150px;
+      min-height: 640px;
       transform-origin: 0 0;
     }
-
-    .lane-header {
+    .swim-label {
       position: absolute;
       left: 16px;
       font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(20, 22, 29, 0.92);
-      border: 1px solid var(--border-1);
-      color: var(--text-2);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--card-white);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
       z-index: 2;
     }
-    .lane-divider {
+    .swim-label.shadow-lbl {
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+    .swim-line {
       position: absolute;
       left: 0;
       right: 0;
-      border-top: 1px dashed rgba(229, 169, 60, 0.42);
+      border-top: 1.5px dashed rgba(226, 85, 75, 0.45);
       z-index: 1;
     }
 
@@ -343,307 +363,425 @@
       z-index: 2;
     }
 
-    .node-card {
+    .dag-node {
       position: absolute;
       width: 224px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-2);
-      border-radius: 10px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      background: var(--card-white);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      box-shadow: 0 4px 14px rgba(20, 20, 20, 0.06);
       cursor: pointer;
       z-index: 3;
-      transition: border-color 0.12s ease, transform 0.12s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
-    .node-card:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
-    .node-card.selected {
-      border: 1.5px dashed var(--blue);
-      box-shadow: 0 0 0 3px rgba(76, 141, 255, 0.16), 0 10px 26px rgba(0, 0, 0, 0.5);
-    }
+    .dag-node:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(20, 20, 20, 0.1); }
+    .dag-node.selected { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-    .node-card.st-clean { border-top: 2.5px solid var(--green); }
-    .node-card.st-tainted { border-top: 2.5px solid var(--orange); }
-    .node-card.st-shadow { border-top: 2.5px solid var(--amber); border-color: rgba(229, 169, 60, 0.5); }
-    .node-card.st-escrowed { border-top: 2.5px solid var(--hw-terra); border-color: rgba(207, 94, 46, 0.65); }
-    .node-card.st-reverted { opacity: 0.46; border-style: dashed; border-top: 2.5px solid var(--text-3); }
-    .node-card.st-preserved { border-top: 2.5px solid var(--green); box-shadow: 0 0 0 1px rgba(62, 207, 142, 0.4), 0 10px 26px rgba(0, 0, 0, 0.45); }
+    .dag-node.st-clean { border-left: 4px solid var(--sage); }
+    .dag-node.st-tainted { border-left: 4px solid var(--rust); border-color: rgba(200, 90, 36, 0.5); }
+    .dag-node.st-shadow { border-left: 4px solid var(--coral); border-color: rgba(226, 85, 75, 0.55); }
+    .dag-node.st-escrowed { border-left: 4px solid var(--rust); background: #FFF8F4; }
+    .dag-node.st-reverted { opacity: 0.52; border-style: dashed; border-left: 4px solid var(--coral); }
+    .dag-node.st-preserved { border: 1.5px solid var(--ink); border-left: 4px solid var(--forest); }
 
     .node-head {
       padding: 7px 10px;
-      border-bottom: 1px solid var(--border-1);
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
     }
-    .node-title {
+    .node-tool {
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 600;
-      color: var(--text-1);
-      white-space: nowrap;
+      font-weight: 700;
+      color: var(--ink);
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .node-grid {
+    .node-body {
       padding: 7px 10px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 5px;
       font-family: var(--font-mono);
       font-size: 10px;
     }
-    .node-cell-k { color: var(--text-3); font-size: 9px; text-transform: uppercase; }
-    .node-cell-v {
-      color: var(--text-1);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .nc-k { font-size: 8.5px; color: var(--ink-faint); text-transform: uppercase; }
+    .nc-v { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .port-dot {
+    .port {
       position: absolute;
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: var(--bg-rail);
-      border: 2px solid var(--blue);
-      top: 44px;
+      background: var(--card-white);
+      border: 2px solid var(--ink);
+      top: 42px;
     }
-    .port-in { left: -5px; }
-    .port-out { right: -5px; }
+    .port-in { left: -4px; }
+    .port-out { right: -4px; }
 
-    .empty-watermark {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      pointer-events: none;
-      color: var(--text-3);
-      text-align: center;
-    }
-
-    /* Floating Canvas Controls (from 797675fd) */
-    .canvas-controls {
+    .zoom-bar {
       position: absolute;
       bottom: 14px;
       left: 14px;
-      background: rgba(20, 22, 29, 0.92);
-      border: 1px solid var(--border-2);
-      border-radius: 9px;
-      padding: 4px;
+      background: var(--card-white);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 6px;
       display: flex;
       align-items: center;
       gap: 4px;
       z-index: 10;
-      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(20, 20, 20, 0.08);
     }
-    .ctrl-btn {
-      background: transparent;
+    .z-btn {
       border: none;
-      color: var(--text-2);
+      background: transparent;
+      color: var(--ink);
       font-family: var(--font-mono);
       font-size: 11px;
+      font-weight: 600;
       padding: 4px 8px;
-      border-radius: 6px;
+      border-radius: 999px;
       cursor: pointer;
     }
-    .ctrl-btn:hover { background: rgba(255,255,255,0.08); color: var(--text-1); }
+    .z-btn:hover { background: var(--card-stone); }
 
-    /* ───────────────── RIGHT INSPECTOR & TABS (from 2eead10d + 6834b969) ───────────────── */
-    aside.right-drawer {
-      grid-column: 3;
-      grid-row: 2;
-      background: var(--bg-rail);
-      border-left: 1px solid var(--border-1);
+    /* Right JSON Inspector Drawer (from 6834b969 + d6d83104) */
+    .inspector-drawer {
+      background: var(--card-white);
+      border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-
-    .tab-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-bottom: 1px solid var(--border-1);
-      background: var(--bg-inset);
+    .drawer-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .tab-btn {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--text-2);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 10px 4px;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      color: var(--text-1);
-      border-bottom-color: var(--hw-terra);
-      background: rgba(255,255,255,0.03);
-    }
-
-    .drawer-body {
+    .drawer-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 12px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-
-    .kv-table {
-      background: var(--bg-inset);
-      border: 1px solid var(--border-1);
+    .kv-block {
+      background: var(--canvas);
+      border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
     }
-    .kv-row {
+    .kv-line {
       display: grid;
-      grid-template-columns: 98px 1fr;
+      grid-template-columns: 96px 1fr;
       gap: 8px;
       padding: 7px 10px;
-      border-bottom: 1px solid var(--border-1);
+      border-bottom: 1px solid var(--border);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
     }
-    .kv-row:last-child { border-bottom: none; }
-    .kv-k { color: var(--text-3); }
-    .kv-v { color: var(--text-1); word-break: break-all; }
+    .kv-line:last-child { border-bottom: none; }
+    .kv-k { color: var(--ink-muted); }
+    .kv-v { color: var(--ink); word-break: break-all; }
 
-    .pill {
+    /* Badges */
+    .badge {
       font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 600;
+      font-size: 9px;
+      font-weight: 700;
       padding: 2px 6px;
-      border-radius: 5px;
+      border-radius: 999px;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
     }
-    .p-clean { background: rgba(62,207,142,0.14); color: var(--green); }
-    .p-tainted { background: rgba(229,103,52,0.18); color: var(--orange); }
-    .p-shadow { background: rgba(229,169,60,0.18); color: var(--amber); }
-    .p-reverted { background: rgba(93,99,112,0.25); color: var(--text-2); }
+    .b-clean { background: rgba(110, 125, 99, 0.18); color: var(--forest); }
+    .b-rust { background: var(--rust); color: #FFFFFF; }
+    .b-coral { background: var(--coral); color: #FFFFFF; }
+    .b-ink { background: var(--ink); color: #FFFFFF; }
+    .b-stone { background: var(--card-stone); color: var(--ink); border: 1px solid var(--border); }
 
-    .proof-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-1);
-      border-radius: 9px;
-      padding: 8px 10px;
+    /* ───────────────── SCREEN 2: ESCROW & SPLICER ───────────────── */
+    #screen-splicer {
+      flex-direction: column;
+      padding: 16px 20px;
+      gap: 14px;
+      overflow-y: auto;
+      background-color: var(--canvas);
+      background-image: radial-gradient(rgba(20, 20, 20, 0.1) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .splicer-kpis {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .splicer-cols {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      min-height: 360px;
+    }
+    .col-card {
+      background: var(--card-white);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .col-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card-stone);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .col-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .proof-row {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
       font-family: var(--font-mono);
       font-size: 11px;
     }
-    .proof-card.bad { border-left: 3px solid var(--hw-terra); }
-    .proof-card.good { border-left: 3px solid var(--green); }
+    .proof-row.bad { border-left: 4px solid var(--coral); }
+    .proof-row.good { border-left: 4px solid var(--forest); }
+    .proof-row.escrow { border-left: 4px solid var(--rust); }
+
+    /* ───────────────── SCREEN 3: LEDGER & TELEMETRY ───────────────── */
+    #screen-ledger {
+      flex-direction: column;
+      padding: 16px 20px;
+      gap: 14px;
+      overflow: hidden;
+      background: var(--canvas);
+    }
+    .ledger-top {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .ledger-table-wrap {
+      flex: 1;
+      background: var(--card-white);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: auto;
+    }
+    table.ledger {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    table.ledger th {
+      position: sticky;
+      top: 0;
+      background: var(--card-stone);
+      text-align: left;
+      padding: 9px 12px;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border-strong);
+    }
+    table.ledger td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.ledger tr:hover td { background: var(--canvas); cursor: pointer; }
   </style>
 </head>
 <body>
-  <!-- Zone 1: Top Telemetry & Precision Tick-Ruler Bar -->
   <header class="topbar">
-    <div class="topbar-left">
-      <div class="brand">
-        <span class="brand-led"></span>
+    <div class="brand-block">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
         KILLBILL
       </div>
-      <div class="breadcrumb">
-        <span>Microvisor</span>
-        <span>›</span>
-        <strong>Live Causal DAG</strong>
-      </div>
+      <nav class="screen-tabs">
+        <button class="screen-tab active" data-screen="dag" onclick="setScreen('dag')">01 · CAUSAL DAG</button>
+        <button class="screen-tab" data-screen="splicer" onclick="setScreen('splicer')">02 · ESCROW & SPLICER</button>
+        <button class="screen-tab" data-screen="ledger" onclick="setScreen('ledger')">03 · SHA-256 LEDGER</button>
+      </nav>
     </div>
 
-    <div class="ruler-bar">
-      <div class="ruler-scale"></div>
-      <div class="ruler-segments">
-        <div class="seg-pill id-seg"><span>TT-IDENTIFY</span><strong id="m-identify">—</strong></div>
-        <div class="seg-pill q-seg"><span>TT-QUARANTINE</span><strong id="m-quarantine">—</strong></div>
-        <div class="seg-pill rep-seg"><span>TT-REPAIR</span><strong id="m-repair">—</strong></div>
+    <!-- Horizontal Tick-Ruler Stopwatch Timeline -->
+    <div class="ruler-timeline">
+      <div class="ruler-ticks"><span class="ruler-cap" id="ruler-total">0 ms</span></div>
+      <div class="capsule-track">
+        <div class="capsule cap-black"><span>IDENTIFY</span><strong id="m-id">—</strong></div>
+        <div class="capsule cap-coral"><span>QUARANTINE</span><strong id="m-q">—</strong></div>
+        <div class="capsule cap-white"><span>REPAIR</span><strong id="m-rep">—</strong></div>
       </div>
     </div>
 
     <div class="topbar-right">
-      <div class="stat-chip"><span class="micro-label">OPS</span><strong id="top-ops">0</strong></div>
-      <div class="stat-chip"><span class="micro-label">AGENTS</span><strong id="top-agents">0</strong></div>
-      <div class="stat-chip"><span class="micro-label">HEAD</span><strong id="top-hash">00000000</strong></div>
-      <span id="ws-pill" class="ws-badge offline">RECONNECTING</span>
+      <span class="badge b-stone" id="top-integrity">CHAIN VALID</span>
+      <span id="ws-pill" class="ws-pill offline"><span class="ws-dot"></span><span id="ws-text">RECONNECTING</span></span>
     </div>
   </header>
 
-  <!-- Left Hardware Telemetry Rail & Zone 3 Roster -->
-  <aside class="left-rail">
-    <div class="hw-card-stone">
-      <div class="hw-big-row">
-        <span class="micro-label">SHA-256 Chain Integrity</span>
-        <span class="mono" style="font-size:10px; font-weight:700;" id="hw-int-badge">VALID</span>
+  <!-- ═══════════════ SCREEN 1: CAUSAL DAG ═══════════════ -->
+  <main id="screen-dag" class="screen active">
+    <aside class="left-rail">
+      <div class="hw-card">
+        <div class="hw-row">
+          <span class="micro">Total Operations</span>
+          <span class="badge b-ink" id="hw-chain-pill">WAL</span>
+        </div>
+        <div class="dot-matrix-box">
+          <canvas id="dot-ops" class="dot-digits" width="110" height="34"></canvas>
+          <div style="text-align:right;">
+            <div class="mono" style="font-size:18px; font-weight:700;" id="hw-ops-num">0</div>
+            <div class="micro">LOGGED</div>
+          </div>
+        </div>
+        <div class="micro" style="margin-top:2px;">Write Velocity Meter</div>
+        <div class="seg-bars" id="meter-velocity"></div>
       </div>
-      <div class="hw-big-row">
-        <span class="hw-big-num" id="hw-int-pct">100%</span>
-        <span class="mono" style="font-size:11px;" id="hw-ops-verified">0 ops</span>
-      </div>
-      <div class="seg-meter" id="hw-meter"></div>
-    </div>
 
-    <div class="hw-card-terra">
-      <div class="hw-sub-metric">
-        <span class="micro-label">Quarantined</span>
-        <span class="val" id="hw-quarantined">0</span>
+      <div class="hw-card rust">
+        <div class="hw-row">
+          <span class="micro">Quarantined</span>
+          <span class="micro">Escrow Held</span>
+        </div>
+        <div class="hw-row">
+          <span class="hw-num mono" id="hw-q-count">0</span>
+          <span class="hw-num mono" id="hw-esc-count">0</span>
+        </div>
+        <div class="seg-bars" id="meter-escrow"></div>
       </div>
-      <div class="hw-sub-metric">
-        <span class="micro-label">Escrow Held</span>
-        <span class="val" id="hw-escrowed">0</span>
-      </div>
-    </div>
 
-    <div class="roster-section">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="micro-label">Agent & Branch Roster</span>
-        <span class="mono" style="font-size:10px; color:var(--text-2);" id="roster-total">0</span>
+      <div class="roster-box">
+        <div class="hw-row" style="margin-bottom:4px;">
+          <span class="micro">Agent & Branch Roster</span>
+          <span class="mono" style="font-size:10px; font-weight:700;" id="roster-count">0</span>
+        </div>
+        <div id="roster-list"></div>
       </div>
-      <div id="roster-list"></div>
-    </div>
-  </aside>
+    </aside>
 
-  <!-- Zone 2: Live Causal DAG Stage -->
-  <section class="dag-stage">
-    <div class="dag-viewport" id="dag-viewport">
-      <div class="dag-world" id="dag-world">
-        <div class="lane-header" style="top: 14px;">MAIN BRANCH · PRODUCTION STATE</div>
-        <div class="lane-divider" id="lane-divider" style="top: 290px;"></div>
-        <div class="lane-header" id="shadow-lane-hdr" style="top: 300px; color: var(--amber);">SHADOW QUARANTINE · ISOLATED CoW</div>
-        <svg id="dag-svg" width="1400" height="700"></svg>
-        <div id="dag-nodes"></div>
-        <div class="empty-watermark" id="empty-state">
-          <div class="mono" style="font-size:12px; letter-spacing:0.12em; color:var(--text-2);">AWAITING STREAMABLE HTTP MCP TRAFFIC</div>
-          <div class="micro-label">POST /mcp · READ-ONLY LIVE OBSERVER</div>
+    <section class="dag-stage">
+      <div class="dag-viewport">
+        <div class="dag-world" id="dag-world">
+          <div class="swim-label" style="top:14px;">MAIN BRANCH · TRUSTED PRODUCTION</div>
+          <div class="swim-line" id="swim-line" style="top:290px;"></div>
+          <div class="swim-label shadow-lbl" id="shadow-lbl" style="top:300px;">SHADOW_* · ISOLATED QUARANTINE</div>
+          <svg id="dag-svg" width="1300" height="640"></svg>
+          <div id="dag-nodes"></div>
         </div>
       </div>
+      <div class="zoom-bar">
+        <button class="z-btn" onclick="zoomDag(-0.1)">−</button>
+        <span class="mono" style="font-size:10px; padding:0 6px;" id="zoom-val">100%</span>
+        <button class="z-btn" onclick="zoomDag(0.1)">+</button>
+        <button class="z-btn" onclick="resetZoom()">FIT</button>
+      </div>
+    </section>
+
+    <aside class="inspector-drawer">
+      <div class="drawer-head">
+        <span class="micro">Node Inspector</span>
+        <span class="badge b-stone" id="insp-status">NONE</span>
+      </div>
+      <div class="drawer-scroll" id="insp-body">
+        <div class="micro" style="margin-top:8px;">Click any node on the dot-grid DAG to inspect provenance, old/new diff, read_deps, SAGA compensation, and SHA-256 hash.</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ═══════════════ SCREEN 2: ESCROW & SPLICER ═══════════════ -->
+  <main id="screen-splicer" class="screen">
+    <div class="splicer-kpis">
+      <div class="hw-card"><span class="micro">Shadow Dropped</span><span class="hw-num mono" id="sp-shadow">0</span></div>
+      <div class="hw-card"><span class="micro">Escrow Held</span><span class="hw-num mono" style="color:var(--rust);" id="sp-held">0</span></div>
+      <div class="hw-card"><span class="micro">Reverted Bad</span><span class="hw-num mono" style="color:var(--coral);" id="sp-reverted">0</span></div>
+      <div class="hw-card"><span class="micro">Preserved Healthy</span><span class="hw-num mono" style="color:var(--forest);" id="sp-preserved">0</span></div>
+      <div class="hw-card"><span class="micro">Post-State Verified</span><span class="hw-num mono" id="sp-verified">—</span></div>
     </div>
 
-    <div class="canvas-controls">
-      <button class="ctrl-btn" onclick="zoomCanvas(-0.1)">−</button>
-      <span class="mono" style="font-size:10px; color:var(--text-2); padding:0 4px;" id="zoom-label">100%</span>
-      <button class="ctrl-btn" onclick="zoomCanvas(0.1)">+</button>
-      <button class="ctrl-btn" onclick="resetZoom()">FIT</button>
+    <div class="splicer-cols">
+      <div class="col-card">
+        <div class="col-head"><span class="micro">Write-Ahead Escrow Outbox</span><span class="badge b-rust" id="cnt-esc">0</span></div>
+        <div class="col-body" id="splicer-escrow"></div>
+      </div>
+      <div class="col-card">
+        <div class="col-head"><span class="micro">Reverted Bad Changes</span><span class="badge b-coral" id="cnt-rev">0</span></div>
+        <div class="col-body" id="splicer-reverted"></div>
+      </div>
+      <div class="col-card">
+        <div class="col-head"><span class="micro">Preserved Healthy Work</span><span class="badge b-ink" id="cnt-pres">0</span></div>
+        <div class="col-body" id="splicer-preserved"></div>
+      </div>
     </div>
-  </section>
+  </main>
 
-  <!-- Right Tabbed Inspector + Zone 4 (Escrow/Rewind) + Zone 5 (Op Feed) -->
-  <aside class="right-drawer">
-    <div class="tab-bar">
-      <button class="tab-btn active" data-tab="inspector" onclick="switchTab('inspector')">Inspector</button>
-      <button class="tab-btn" data-tab="escrow" onclick="switchTab('escrow')">Escrow</button>
-      <button class="tab-btn" data-tab="rewind" onclick="switchTab('rewind')">Rewind</button>
-      <button class="tab-btn" data-tab="feed" onclick="switchTab('feed')">Op Log</button>
+  <!-- ═══════════════ SCREEN 3: SHA-256 LEDGER ═══════════════ -->
+  <main id="screen-ledger" class="screen">
+    <div class="ledger-top">
+      <div class="hw-card">
+        <span class="micro">Head SHA-256 Digest</span>
+        <div class="mono" style="font-size:12px; font-weight:700; word-break:break-all;" id="lg-head">0000000000000000</div>
+      </div>
+      <div class="hw-card">
+        <span class="micro">Hash Chain Status</span>
+        <span class="hw-num mono" id="lg-valid">VALID</span>
+      </div>
+      <div class="hw-card">
+        <span class="micro">Verified Entries</span>
+        <span class="hw-num mono" id="lg-total">0</span>
+      </div>
+      <div class="hw-card rust">
+        <span class="micro">Active Quarantines</span>
+        <span class="hw-num mono" id="lg-q">0</span>
+      </div>
     </div>
-    <div class="drawer-body" id="drawer-body"></div>
-  </aside>
+
+    <div class="ledger-table-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>Seq</th>
+            <th>Time</th>
+            <th>Agent</th>
+            <th>Branch</th>
+            <th>Tool</th>
+            <th>Entity</th>
+            <th>Provenance</th>
+            <th>Status</th>
+            <th>Entry Hash</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-tbody"></tbody>
+      </table>
+    </div>
+  </main>
 
   <script>
     const state = {
+      screen: "dag",
       nodes: [],
       edges: [],
       agents: [],
@@ -652,43 +790,119 @@
       integrity: { hash_chain_valid: true, total_ops_verified: 0, head_hash: "0".repeat(64) },
       metrics: {},
       selectedOpId: null,
-      activeTab: "inspector",
       zoom: 1.0,
     };
+
+    const DOT_FONT = {
+      "0": [0x3E,0x45,0x49,0x51,0x3E], "1": [0x00,0x42,0x7F,0x40,0x00],
+      "2": [0x42,0x61,0x51,0x49,0x46], "3": [0x21,0x41,0x45,0x4B,0x31],
+      "4": [0x18,0x14,0x12,0x7F,0x10], "5": [0x27,0x45,0x45,0x45,0x39],
+      "6": [0x3C,0x4A,0x49,0x49,0x30], "7": [0x01,0x71,0x09,0x05,0x03],
+      "8": [0x36,0x49,0x49,0x49,0x36], "9": [0x06,0x49,0x49,0x29,0x1E],
+    };
+
+    function drawDotDigits(canvasId, text) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      const str = String(text).padStart(3, "0").slice(-4);
+      const step = 4;
+      let ox = 4;
+      for (const ch of str) {
+        const cols = DOT_FONT[ch] || DOT_FONT["0"];
+        for (let x = 0; x < 5; x++) {
+          for (let y = 0; y < 7; y++) {
+            const on = (cols[x] >> y) & 1;
+            ctx.fillStyle = on ? "#141414" : "rgba(20,20,20,0.12)";
+            ctx.beginPath();
+            ctx.arc(ox + x * step, 4 + y * step, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ox += 24;
+      }
+    }
 
     function esc(v) {
       return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    function zoomCanvas(delta) {
-      state.zoom = Math.min(1.5, Math.max(0.6, +(state.zoom + delta).toFixed(2)));
-      document.getElementById("dag-world").style.transform = `scale(${state.zoom})`;
-      document.getElementById("zoom-label").textContent = `${Math.round(state.zoom * 100)}%`;
-    }
-    function resetZoom() {
-      state.zoom = 1.0;
-      zoomCanvas(0);
+    function setScreen(scr) {
+      state.screen = scr;
+      document.querySelectorAll(".screen-tab").forEach(b => b.classList.toggle("active", b.dataset.screen === scr));
+      document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === `screen-${scr}`));
     }
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
-      renderDrawer();
+    function zoomDag(d) {
+      state.zoom = Math.min(1.5, Math.max(0.6, +(state.zoom + d).toFixed(2)));
+      document.getElementById("dag-world").style.transform = `scale(${state.zoom})`;
+      document.getElementById("zoom-val").textContent = `${Math.round(state.zoom * 100)}%`;
     }
+    function resetZoom() { state.zoom = 1.0; zoomDag(0); }
 
     function selectNode(opId) {
       state.selectedOpId = opId;
-      state.activeTab = "inspector";
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === "inspector");
-      });
+      setScreen("dag");
       renderDAG();
-      renderDrawer();
+      renderInspector();
     }
 
-    function nodeStateClass(n) {
+    function renderHeaderAndMeters() {
+      const valid = state.integrity?.hash_chain_valid !== false;
+      const topInt = document.getElementById("top-integrity");
+      topInt.textContent = valid ? `CHAIN VALID · ${(state.integrity?.head_hash || "").slice(0,8)}` : "CHAIN TAMPERED";
+      topInt.className = `badge ${valid ? "b-ink" : "b-coral"}`;
+
+      const m = state.metrics || {};
+      const idMs = m.tt_identify_ms;
+      const qMs = m.tt_quarantine_ms;
+      const repMs = m.tt_repair_ms ?? state.lastRewind?.duration_ms;
+      document.getElementById("m-id").textContent = idMs != null ? `${idMs}ms` : "—";
+      document.getElementById("m-q").textContent = qMs != null ? `${qMs}ms` : "—";
+      document.getElementById("m-rep").textContent = repMs != null ? `${repMs}ms` : "—";
+      const sum = [idMs, qMs, repMs].filter(x => typeof x === "number").reduce((a,b) => a + b, 0);
+      document.getElementById("ruler-total").textContent = `${sum.toFixed(1)} ms`;
+
+      document.getElementById("hw-ops-num").textContent = state.nodes.length;
+      drawDotDigits("dot-ops", state.nodes.length);
+
+      const qCount = state.agents.filter(a => a.quarantine_mode && a.quarantine_mode !== "none").length;
+      const escHeld = state.escrow.filter(e => e.state === "HELD").length;
+      document.getElementById("hw-q-count").textContent = qCount;
+      document.getElementById("hw-esc-count").textContent = escHeld;
+
+      const velBars = Math.min(16, state.nodes.length);
+      document.getElementById("meter-velocity").innerHTML = Array.from({ length: 16 }, (_, i) =>
+        `<div class="seg-tick ${i < velBars ? "on" : ""}"></div>`
+      ).join("");
+
+      const escBars = Math.min(16, escHeld * 4 + qCount * 2);
+      document.getElementById("meter-escrow").innerHTML = Array.from({ length: 16 }, (_, i) =>
+        `<div class="seg-tick ${i < escBars ? "on" : ""}"></div>`
+      ).join("");
+    }
+
+    function renderRoster() {
+      document.getElementById("roster-count").textContent = state.agents.length;
+      const el = document.getElementById("roster-list");
+      el.innerHTML = state.agents.length
+        ? state.agents.map(a => {
+            const isShadow = a.branch_id && a.branch_id.startsWith("shadow_");
+            const bCls = a.taint_level === "TAINTED" ? "b-rust" : "b-clean";
+            return `
+              <div class="agent-pill-row ${isShadow ? "shadow" : ""}">
+                <div>
+                  <div class="mono" style="font-size:11px; font-weight:700;">${esc(a.agent_id)}</div>
+                  <div class="micro">${esc(a.branch_id || "main")} · ${esc(a.quarantine_mode || "none")}</div>
+                </div>
+                <span class="badge ${bCls}">${esc(a.taint_level || "CLEAN")}</span>
+              </div>`;
+          }).join("")
+        : `<div class="micro">Awaiting agents...</div>`;
+    }
+
+    function nodeClass(n) {
       if (n.status === "REVERTED") return "st-reverted";
       if (n.status === "ESCROWED") return "st-escrowed";
       if (n.status === "SHADOW" || (n.branch_id && n.branch_id.startsWith("shadow_"))) return "st-shadow";
@@ -697,82 +911,20 @@
       return "st-clean";
     }
 
-    function renderTelemetry() {
-      document.getElementById("top-ops").textContent = state.nodes.length;
-      document.getElementById("top-agents").textContent = state.agents.length;
-      const head = (state.integrity?.head_hash || "00000000").slice(0, 8);
-      document.getElementById("top-hash").textContent = head;
-
-      const valid = state.integrity?.hash_chain_valid !== false;
-      document.getElementById("hw-int-badge").textContent = valid ? "VALID" : "TAMPERED";
-      document.getElementById("hw-int-pct").textContent = valid ? "100%" : "FAIL";
-      document.getElementById("hw-ops-verified").textContent = `${state.integrity?.total_ops_verified ?? state.nodes.length} ops`;
-
-      // 16-bar segmented hardware meter
-      const meter = document.getElementById("hw-meter");
-      const activeBars = valid ? Math.min(16, Math.max(4, state.nodes.length)) : 16;
-      meter.innerHTML = Array.from({ length: 16 }, (_, i) => {
-        const cls = !valid ? "alert" : i < activeBars ? "on" : "";
-        return `<div class="seg-bar ${cls}"></div>`;
-      }).join("");
-
-      const qCount = state.agents.filter(a => a.quarantine_mode && a.quarantine_mode !== "none").length;
-      const escHeld = state.escrow.filter(e => e.state === "HELD").length;
-      document.getElementById("hw-quarantined").textContent = qCount;
-      document.getElementById("hw-escrowed").textContent = escHeld;
-
-      const m = state.metrics || {};
-      document.getElementById("m-identify").textContent = m.tt_identify_ms != null ? `${m.tt_identify_ms}ms` : "—";
-      document.getElementById("m-quarantine").textContent = m.tt_quarantine_ms != null ? `${m.tt_quarantine_ms}ms` : "—";
-      document.getElementById("m-repair").textContent =
-        m.tt_repair_ms != null ? `${m.tt_repair_ms}ms` : (state.lastRewind?.duration_ms != null ? `${state.lastRewind.duration_ms}ms` : "—");
-    }
-
-    function renderRoster() {
-      document.getElementById("roster-total").textContent = state.agents.length;
-      const list = document.getElementById("roster-list");
-      if (!state.agents.length) {
-        list.innerHTML = `<div class="micro-label" style="margin-top:8px;">No agents registered</div>`;
-        return;
-      }
-      list.innerHTML = state.agents.map(a => {
-        const isShadow = a.branch_id && a.branch_id.startsWith("shadow_");
-        const pillCls = a.taint_level === "TAINTED" ? "p-tainted" : "p-clean";
-        return `
-          <div class="roster-item ${isShadow ? "shadow" : ""}">
-            <div>
-              <div class="mono" style="font-weight:600; font-size:11px;">${esc(a.agent_id)}</div>
-              <div class="micro-label">${esc(a.branch_id || "main")} · ${esc(a.quarantine_mode || "none")}</div>
-            </div>
-            <span class="pill ${pillCls}">${esc(a.taint_level || "CLEAN")}</span>
-          </div>`;
-      }).join("");
-    }
-
     function renderDAG() {
-      const emptyEl = document.getElementById("empty-state");
-      emptyEl.style.display = state.nodes.length ? "none" : "flex";
-
       const mainNodes = state.nodes.filter(n => !n.branch_id || n.branch_id === "main");
       const shadowNodes = state.nodes.filter(n => n.branch_id && n.branch_id.startsWith("shadow_"));
-
       const pos = {};
-      const colW = 260;
-      const rowH = 112;
-      mainNodes.forEach((n, i) => {
-        pos[n.op_id] = { x: 28 + (i % 5) * colW, y: 50 + Math.floor(i / 5) * rowH };
-      });
-      const mainRows = Math.max(1, Math.ceil(mainNodes.length / 5));
-      const divY = 54 + mainRows * rowH + 22;
-      document.getElementById("lane-divider").style.top = `${divY}px`;
-      document.getElementById("shadow-lane-hdr").style.top = `${divY + 10}px`;
+      const colW = 262, rowH = 112;
 
-      shadowNodes.forEach((n, i) => {
-        pos[n.op_id] = { x: 28 + (i % 5) * colW, y: divY + 42 + Math.floor(i / 5) * rowH };
-      });
+      mainNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: 50 + Math.floor(i / 5) * rowH }; });
+      const divY = 54 + Math.max(1, Math.ceil(mainNodes.length / 5)) * rowH + 22;
+      document.getElementById("swim-line").style.top = `${divY}px`;
+      document.getElementById("shadow-lbl").style.top = `${divY + 10}px`;
+      shadowNodes.forEach((n, i) => { pos[n.op_id] = { x: 26 + (i % 5) * colW, y: divY + 42 + Math.floor(i / 5) * rowH }; });
 
       const maxX = Math.max(1200, ...Object.values(pos).map(p => p.x + 280));
-      const maxY = Math.max(620, ...Object.values(pos).map(p => p.y + 140));
+      const maxY = Math.max(640, ...Object.values(pos).map(p => p.y + 140));
       const svg = document.getElementById("dag-svg");
       svg.setAttribute("width", maxX);
       svg.setAttribute("height", maxY);
@@ -780,130 +932,129 @@
       document.getElementById("dag-world").style.height = `${maxY}px`;
 
       document.getElementById("dag-nodes").innerHTML = state.nodes.map(n => {
-        const p = pos[n.op_id] || { x: 28, y: 50 };
-        const stCls = nodeStateClass(n);
-        const selCls = state.selectedOpId === n.op_id ? "selected" : "";
-        const pillCls = n.status === "SHADOW" ? "p-shadow" : n.status === "REVERTED" ? "p-reverted" : (n.provenance !== "TRUSTED" ? "p-tainted" : "p-clean");
-        const valText = n.new_val != null ? (typeof n.new_val === "object" ? JSON.stringify(n.new_val).slice(0, 18) : String(n.new_val)) : "—";
+        const p = pos[n.op_id] || { x: 26, y: 50 };
+        const cls = nodeClass(n);
+        const sel = state.selectedOpId === n.op_id ? "selected" : "";
+        const bCls = n.status === "SHADOW" || n.status === "REVERTED" ? "b-coral" : (n.provenance !== "TRUSTED" ? "b-rust" : "b-clean");
+        const val = n.new_val != null ? (typeof n.new_val === "object" ? JSON.stringify(n.new_val).slice(0, 16) : String(n.new_val)) : "—";
         return `
-          <div class="node-card ${stCls} ${selCls}" style="left:${p.x}px; top:${p.y}px;" onclick="selectNode('${esc(n.op_id)}')">
-            <div class="port-dot port-in"></div>
-            <div class="port-dot port-out"></div>
+          <div class="dag-node ${cls} ${sel}" style="left:${p.x}px; top:${p.y}px;" onclick="selectNode('${esc(n.op_id)}')">
+            <div class="port port-in"></div>
+            <div class="port port-out"></div>
             <div class="node-head">
-              <span class="node-title">${esc(n.tool_name)}</span>
-              <span class="pill ${pillCls}">${esc(n.status)}</span>
+              <span class="node-tool">${esc(n.tool_name)}</span>
+              <span class="badge ${bCls}">${esc(n.status)}</span>
             </div>
-            <div class="node-grid">
-              <div><div class="node-cell-k">AGENT</div><div class="node-cell-v">${esc(n.agent_id)}</div></div>
-              <div><div class="node-cell-k">ENTITY</div><div class="node-cell-v" style="color:var(--blue);">${esc(n.entity_key || "—")}</div></div>
-              <div><div class="node-cell-k">PROV</div><div class="node-cell-v">${esc(n.provenance)}</div></div>
-              <div><div class="node-cell-k">VALUE</div><div class="node-cell-v">${esc(valText)}</div></div>
+            <div class="node-body">
+              <div><div class="nc-k">AGENT</div><div class="nc-v">${esc(n.agent_id)}</div></div>
+              <div><div class="nc-k">ENTITY</div><div class="nc-v">${esc(n.entity_key || "—")}</div></div>
+              <div><div class="nc-k">PROV</div><div class="nc-v">${esc(n.provenance)}</div></div>
+              <div><div class="nc-k">VALUE</div><div class="nc-v">${esc(val)}</div></div>
             </div>
           </div>`;
       }).join("");
 
       svg.innerHTML = state.edges.map(e => {
-        const a = pos[e.from];
-        const b = pos[e.to];
+        const a = pos[e.from], b = pos[e.to];
         if (!a || !b) return "";
-        const x1 = a.x + 224, y1 = a.y + 48;
-        const x2 = b.x, y2 = b.y + 48;
-        const cx = (x1 + x2) / 2;
-        const color = e.kind === "VALUE_MATCH" ? "#e56734" : e.kind === "RAW" ? "#e5a93c" : "#8b7bff";
-        const mx = cx, my = (y1 + y2) / 2;
+        const x1 = a.x + 224, y1 = a.y + 46, x2 = b.x, y2 = b.y + 46;
+        const cx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const col = e.kind === "VALUE_MATCH" ? "#C85A24" : e.kind === "RAW" ? "#E2554B" : "#141414";
         return `
-          <path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="2" stroke-opacity="0.85" />
-          <circle cx="${mx}" cy="${my}" r="12" fill="#14161d" stroke="${color}" stroke-width="1.5" />
-          <text x="${mx}" y="${my + 3}" text-anchor="middle" fill="${color}" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700">${esc(e.kind.slice(0, 3))}</text>
+          <path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="1.8" />
+          <rect x="${cx - 34}" y="${my - 9}" width="68" height="18" rx="9" fill="#FFFFFF" stroke="${col}" stroke-width="1.4" />
+          <text x="${cx}" y="${my + 3}" text-anchor="middle" fill="${col}" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">${esc(e.kind)}</text>
         `;
       }).join("");
     }
 
-    function renderDrawer() {
-      const body = document.getElementById("drawer-body");
-      if (state.activeTab === "inspector") {
-        const node = state.nodes.find(n => n.op_id === state.selectedOpId) || state.nodes[state.nodes.length - 1];
-        if (!node) {
-          body.innerHTML = `<div class="micro-label">Select a node on the canvas to inspect provenance, diffs, SAGA compensation, and SHA-256 hash.</div>`;
-          return;
-        }
-        const rows = [
-          ["op_id", node.op_id],
-          ["agent_id", node.agent_id],
-          ["branch_id", node.branch_id],
-          ["tool_name", node.tool_name],
-          ["entity_key", node.entity_key],
-          ["provenance", node.provenance],
-          ["status", node.status],
-          ["old_val", JSON.stringify(node.old_val)],
-          ["new_val", JSON.stringify(node.new_val)],
-          ["read_deps", JSON.stringify(node.read_deps)],
-          ["compensate", JSON.stringify(node.compensate)],
-          ["entry_hash", node.entry_hash],
-        ];
-        body.innerHTML = `<div class="kv-table">${rows.map(([k, v]) => `
-          <div class="kv-row"><div class="kv-k">${esc(k)}</div><div class="kv-v">${esc(v ?? "null")}</div></div>
-        `).join("")}</div>`;
-      } else if (state.activeTab === "escrow") {
-        body.innerHTML = state.escrow.length
-          ? state.escrow.map(e => `
-            <div class="proof-card bad">
-              <div style="display:flex; justify-content:space-between;"><strong>${esc(e.tool_name)}</strong><span class="pill p-tainted">${esc(e.state)}</span></div>
-              <div style="color:var(--text-2); margin-top:4px;">${esc(e.agent_id)} · ${esc(e.reason)}</div>
-            </div>`).join("")
-          : `<div class="micro-label">No escrowed irreversible calls</div>`;
-      } else if (state.activeTab === "rewind") {
-        const rw = state.lastRewind;
-        if (!rw) {
-          body.innerHTML = `<div class="micro-label">No selective rewind executed yet</div>`;
-          return;
-        }
-        const rev = (rw.reverted_ops || []).map(r => `
-          <div class="proof-card bad">
-            <div><strong>${esc(r.entity)}</strong> → ${esc(JSON.stringify(r.restored_val))}</div>
-            <div style="color:var(--text-2);">${esc(r.reason)}</div>
-          </div>`).join("");
-        const pres = (rw.preserved_healthy_ops || []).map(p => `
-          <div class="proof-card good">
-            <div><strong>${esc(p.entity)}</strong> (${esc(p.replayed_delta != null ? `delta ${p.replayed_delta}` : JSON.stringify(p.value))})</div>
-            <div style="color:var(--green);">${esc(p.reason)}</div>
-          </div>`).join("");
-        body.innerHTML = `
-          <div class="micro-label" style="color:var(--orange);">Reverted Bad Changes</div>
-          ${rev || `<div class="micro-label">None</div>`}
-          <div class="micro-label" style="color:var(--green); margin-top:6px;">Preserved Healthy Work</div>
-          ${pres || `<div class="micro-label">None</div>`}
-        `;
-      } else {
-        body.innerHTML = [...state.nodes].reverse().map(n => `
-          <div class="proof-card" style="cursor:pointer;" onclick="selectNode('${esc(n.op_id)}')">
-            <div style="display:flex; justify-content:space-between;">
-              <span>#${esc(n.seq)} <strong>${esc(n.agent_id)}</strong></span>
-              <span class="pill p-clean">${esc(n.status)}</span>
-            </div>
-            <div style="color:var(--blue); margin-top:2px;">${esc(n.tool_name)} · ${esc(n.entity_key || "—")}</div>
-            <div style="color:var(--text-3); margin-top:2px;">${esc((n.entry_hash || "").slice(0, 16))}</div>
-          </div>`).join("") || `<div class="micro-label">No operations logged</div>`;
-      }
+    function renderInspector() {
+      const node = state.nodes.find(n => n.op_id === state.selectedOpId) || state.nodes[state.nodes.length - 1];
+      document.getElementById("insp-status").textContent = node ? node.status : "NONE";
+      const body = document.getElementById("insp-body");
+      if (!node) return;
+      const rows = [
+        ["op_id", node.op_id], ["agent_id", node.agent_id], ["branch_id", node.branch_id],
+        ["tool_name", node.tool_name], ["entity_key", node.entity_key], ["provenance", node.provenance],
+        ["status", node.status], ["old_val", JSON.stringify(node.old_val)], ["new_val", JSON.stringify(node.new_val)],
+        ["read_deps", JSON.stringify(node.read_deps)], ["compensate", JSON.stringify(node.compensate)],
+        ["entry_hash", node.entry_hash],
+      ];
+      body.innerHTML = `<div class="kv-block">${rows.map(([k, v]) => `
+        <div class="kv-line"><div class="kv-k">${esc(k)}</div><div class="kv-v">${esc(v ?? "null")}</div></div>
+      `).join("")}</div>`;
+    }
+
+    function renderSplicerScreen() {
+      const rw = state.lastRewind;
+      const held = state.escrow.filter(e => e.state === "HELD").length;
+      document.getElementById("sp-shadow").textContent = rw?.shadow_rows_dropped ?? 0;
+      document.getElementById("sp-held").textContent = held;
+      document.getElementById("sp-reverted").textContent = rw?.reverted_ops?.length ?? 0;
+      document.getElementById("sp-preserved").textContent = rw?.preserved_healthy_ops?.length ?? 0;
+      document.getElementById("sp-verified").textContent = rw ? (rw.post_state_verified ? "TRUE" : "FALSE") : "—";
+
+      document.getElementById("cnt-esc").textContent = state.escrow.length;
+      document.getElementById("splicer-escrow").innerHTML = state.escrow.map(e => `
+        <div class="proof-row escrow">
+          <div style="display:flex; justify-content:space-between;"><strong>${esc(e.tool_name)}</strong><span class="badge b-rust">${esc(e.state)}</span></div>
+          <div style="color:var(--ink-muted); margin-top:4px;">${esc(e.agent_id)} · ${esc(e.reason)}</div>
+        </div>`).join("") || `<div class="micro">No escrowed calls</div>`;
+
+      const rev = rw?.reverted_ops || [];
+      document.getElementById("cnt-rev").textContent = rev.length;
+      document.getElementById("splicer-reverted").innerHTML = rev.map(r => `
+        <div class="proof-row bad">
+          <div><strong>${esc(r.entity)}</strong> → ${esc(JSON.stringify(r.restored_val))}</div>
+          <div style="color:var(--ink-muted); margin-top:3px;">${esc(r.reason)}</div>
+        </div>`).join("") || `<div class="micro">No reverted ops yet</div>`;
+
+      const pres = rw?.preserved_healthy_ops || [];
+      document.getElementById("cnt-pres").textContent = pres.length;
+      document.getElementById("splicer-preserved").innerHTML = pres.map(p => `
+        <div class="proof-row good">
+          <div><strong>${esc(p.entity)}</strong> (${esc(p.replayed_delta != null ? `delta ${p.replayed_delta}` : JSON.stringify(p.value))})</div>
+          <div style="color:var(--forest); margin-top:3px;">${esc(p.reason)}</div>
+        </div>`).join("") || `<div class="micro">No preserved ops yet</div>`;
+    }
+
+    function renderLedgerScreen() {
+      const valid = state.integrity?.hash_chain_valid !== false;
+      document.getElementById("lg-head").textContent = state.integrity?.head_hash || "0".repeat(64);
+      document.getElementById("lg-valid").textContent = valid ? "VALID" : "TAMPERED";
+      document.getElementById("lg-total").textContent = state.integrity?.total_ops_verified ?? state.nodes.length;
+      document.getElementById("lg-q").textContent = state.agents.filter(a => a.quarantine_mode && a.quarantine_mode !== "none").length;
+
+      document.getElementById("ledger-tbody").innerHTML = [...state.nodes].reverse().map(n => `
+        <tr onclick="selectNode('${esc(n.op_id)}')">
+          <td>#${esc(n.seq)}</td>
+          <td>${esc(new Date(n.ts_ms || Date.now()).toLocaleTimeString())}</td>
+          <td><strong>${esc(n.agent_id)}</strong></td>
+          <td>${esc(n.branch_id)}</td>
+          <td>${esc(n.tool_name)}</td>
+          <td>${esc(n.entity_key || "—")}</td>
+          <td><span class="badge ${n.provenance === "TRUSTED" ? "b-clean" : "b-rust"}">${esc(n.provenance)}</span></td>
+          <td><span class="badge ${n.status === "COMMITTED" ? "b-ink" : "b-coral"}">${esc(n.status)}</span></td>
+          <td>${esc((n.entry_hash || "").slice(0, 14))}</td>
+        </tr>`).join("");
     }
 
     function renderAll() {
-      renderTelemetry();
+      renderHeaderAndMeters();
       renderRoster();
       renderDAG();
-      renderDrawer();
+      renderInspector();
+      renderSplicerScreen();
+      renderLedgerScreen();
     }
 
     function connectWS() {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(`${proto}//${location.host}/ws`);
       const pill = document.getElementById("ws-pill");
+      const txt = document.getElementById("ws-text");
 
-      ws.onopen = () => {
-        pill.textContent = "LIVE";
-        pill.classList.remove("offline");
-      };
-
+      ws.onopen = () => { pill.classList.remove("offline"); txt.textContent = "LIVE"; };
       ws.onmessage = (evt) => {
         const msg = JSON.parse(evt.data);
         if (msg.event === "SNAPSHOT") {
@@ -921,15 +1072,9 @@
         if (msg.event === "OP_LOGGED" || msg.event === "ALERT_RAISED") {
           const idx = state.nodes.findIndex(n => n.op_id === p.op_id);
           const item = {
-            op_id: p.op_id,
-            seq: state.nodes.length + 1,
-            ts_ms: msg.ts_ms,
-            agent_id: p.agent_id,
-            branch_id: p.branch_id,
-            tool_name: p.tool_name,
-            entity_key: p.entity_key,
-            provenance: p.provenance,
-            status: p.status,
+            op_id: p.op_id, seq: state.nodes.length + 1, ts_ms: msg.ts_ms,
+            agent_id: p.agent_id, branch_id: p.branch_id, tool_name: p.tool_name,
+            entity_key: p.entity_key, provenance: p.provenance, status: p.status,
             entry_hash: p.entry_hash || "",
           };
           if (idx >= 0) state.nodes[idx] = { ...state.nodes[idx], ...item };
@@ -951,10 +1096,9 @@
         }
         renderAll();
       };
-
       ws.onclose = () => {
-        pill.textContent = "RECONNECTING";
         pill.classList.add("offline");
+        txt.textContent = "RECONNECTING";
         setTimeout(connectWS, 1500);
       };
     }
